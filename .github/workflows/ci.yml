@@ -55,6 +55,8 @@ jobs:
         with:
           go-version-file: '.go-version'
           cache: false
+      - name: Verify active Go toolchain
+        run: ./scripts/check-toolchain.sh
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: '24.19.0'
@@ -78,6 +80,8 @@ jobs:
         with:
           go-version-file: '.go-version'
           cache: false
+      - name: Verify active Go toolchain
+        run: ./scripts/check-toolchain.sh
       - name: Verify source and real process behavior
         run: make verify
       - name: Fuzz request normalization
@@ -118,6 +122,8 @@ jobs:
         with:
           go-version-file: '.go-version'
           cache: true
+      - name: Verify active Go toolchain
+        run: ./scripts/check-toolchain.sh
       - name: Verify module checksums
         run: go mod verify
       - name: Test durable HTTP, scheduling and process recovery
@@ -141,6 +147,8 @@ jobs:
         with:
           go-version-file: '.go-version'
           cache: false
+      - name: Verify active Go toolchain
+        run: ./scripts/check-toolchain.sh
       - name: Collect bounded durable measurement evidence
         run: make measure-compose
       - name: Preserve raw evidence
@@ -212,6 +220,8 @@ jobs:
         with:
           go-version-file: '.go-version'
           cache: false
+      - name: Verify active Go toolchain
+        run: ./scripts/check-toolchain.sh
       - name: Build and verify bounded Linux release bundle
         run: make release-bundle RELEASE_SHA="$GITHUB_SHA"
       - name: Preserve release bundle

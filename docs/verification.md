@@ -1067,3 +1067,21 @@ file content again.
 - No local GitHub Actions execution, real database integration or browser E2E
   was attempted for this workflow-only update. PR evidence is historical;
   merged-main action execution and main-only gates remain pending CI.
+
+## 2026-11-29 — M5.23 active Go toolchain gate
+
+- Fresh main e5995bb6b0e2899ffdff85e274dd27799dda801f has no open PRs.
+  All 11 jobs of CI 46136589713 succeeded. The verify job log confirms the
+  reviewed setup-go SHA and actual Go 1.27.3; see dependencies/setup-go-v7.1.0.md.
+- Five setup-go jobs now check actual `go env GOVERSION` against .go-version
+  immediately after installation. A real local Go 1.27.3 check passed.
+  Three subprocess tests cover exact match from another working directory,
+  mismatch rejection and propagation of a failing Go command's exit status.
+- Initial `timeout 60 make verify` reached its time limit during static builds
+  after dependency downloads; its race tests and 78 Python tests had passed.
+  A second bounded run with cached dependencies passed the complete make verify:
+  formatting, vet, race tests, 78 Python tests, six static builds and process smoke.
+- Shell syntax, placement after all five setup-go steps and git diff --check
+  passed. GitHub Actions itself was not executed locally. Real PostgreSQL,
+  browser E2E and Collector integration remain remote CI checks for this commit;
+  the earlier merge's successful run is not evidence for the new guard's CI run.

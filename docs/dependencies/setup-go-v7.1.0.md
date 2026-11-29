@@ -39,3 +39,26 @@ Dockerfile and go.mod remain compatible. Local Go tests do not execute the
 GitHub-hosted action itself; the merged commit requires its own workflow.
 This is a scoped dependency compatibility/provenance review, not an audit of
 all upstream bundled JavaScript, a vulnerability claim, or release approval.
+
+## Merged-main closure and ongoing guard
+
+On 2026-11-29, run
+https://github.com/w4llisz/small-chain-platform/actions/runs/46136589713
+for e5995bb6b0e2899ffdff85e274dd27799dda801f completed all 11 jobs successfully:
+verify, postgres, web, e2e, measurement, incident, candidate-attestation,
+release-bundle, packaged-smoke, packaged-postgres-smoke and
+candidate-evidence-summary. No job was skipped.
+
+The verify job log (job 140953157537) recorded setup-go at
+d8cbb8045d7f43706b9177cceb36c1f91a6644d5, then
+`go version go1.27.3 linux/amd64` and `GOVERSION='go1.27.3'`.
+These observations close the merge's pending workflow check; they are
+historical evidence for that commit, not a release approval for later commits.
+
+All five setup-go jobs now run `scripts/check-toolchain.sh` immediately after
+installation. It compares `go env GOVERSION` (the selected toolchain) with
+the repository's exact version, fails on a mismatch or failed Go command,
+and prints the verified version. It resolves .go-version relative to itself,
+so a different working directory cannot silently select another version file.
+This adds a runtime guard alongside existing source configuration checks.
+It is not a compiler authenticity check or a claim about other containers.
