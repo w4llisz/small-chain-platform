@@ -52,7 +52,8 @@ func New(ctx context.Context, cfg Config) (*Provider, error) {
 	if cfg.ServiceName == "" {
 		return nil, errors.New("trace service name is required when tracing is enabled")
 	}
-	if cfg.SampleRatio <= 0 || cfg.SampleRatio > 1 {
+	// Negate the valid range so NaN (unordered comparisons) is rejected too.
+	if !(cfg.SampleRatio > 0 && cfg.SampleRatio <= 1) {
 		return nil, errors.New("trace sample ratio must be greater than 0 and at most 1")
 	}
 	// Validate before WithEndpointURL: the SDK logs malformed input and keeps

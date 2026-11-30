@@ -1085,3 +1085,22 @@ file content again.
   passed. GitHub Actions itself was not executed locally. Real PostgreSQL,
   browser E2E and Collector integration remain remote CI checks for this commit;
   the earlier merge's successful run is not evidence for the new guard's CI run.
+
+## 2026-11-30 — M5.24 tracing sample-ratio boundary
+
+- Fresh main f507579416242abbf2d28f856ea8965b897498e3 passed all 11 jobs
+  of CI 46252013991. No open PRs or repository AGENTS.md were found.
+- Before the fix, TestSampleRatioBoundaries/nan failed: New accepted NaN and
+  returned no error. The new predicate negates the valid (0,1] range, so
+  unordered NaN comparisons cannot bypass validation. Existing diagnostics
+  and the empty-endpoint no-op path are preserved.
+- Nine table cases cover NaN, both infinities, negative/zero/above-one values,
+  smallest positive float, a fraction and one. Six disabled-mode inputs remain
+  usable non-recording providers. Enabled construction cases create no spans
+  and do not contact a Collector.
+- Twelve real API/worker process cases check invalid ratios exit 1 with the
+  exact structured diagnostic and no stderr, each under a three-second limit.
+- `timeout 60 make verify` passed: formatting, vet, race tests, 78 Python tests,
+  six static builds and the full process smoke including the new cases.
+  `git diff --check` passed. No local PostgreSQL, browser E2E or Collector
+  integration was run; these remain distinct remote CI gates.
