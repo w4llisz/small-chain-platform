@@ -646,7 +646,11 @@ Both application commands accept `-trace-endpoint` and
 `-trace-sample-ratio`. An empty endpoint installs a process-local no-op provider
 and starts no exporter goroutine. Enabled tracing requires a finite sample ratio
 in (0,1]; NaN and infinities are rejected before exporter construction. Disabled
-tracing ignores the ratio. When enabled, the OTLP/HTTP batch processor
+tracing ignores the ratio. The ratio applies to root spans; local and remote
+children follow the parent sampling flag. A ratio of one therefore does not
+override an unsampled parent. Deterministic in-memory-export tests exercise the
+same enabled-provider constructor and inspect flushed spans and parent IDs.
+When enabled, the OTLP/HTTP batch processor
 holds at most 256 spans, sends at most 64 per batch, waits at most one second to
 form a batch and gives each export or shutdown flush two seconds. Export retry
 is disabled. Collector failure can drop evidence and produce a warning but

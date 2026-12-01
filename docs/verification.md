@@ -1104,3 +1104,24 @@ file content again.
   six static builds and the full process smoke including the new cases.
   `git diff --check` passed. No local PostgreSQL, browser E2E or Collector
   integration was run; these remain distinct remote CI gates.
+
+## 2026-12-01 — M5.25 deterministic sampling/export evidence
+
+- Fresh main e44e83ce101f2c2b52e17255fb3c027c45d9be01 passed all 11 jobs
+  of CI 46405023401. No open PRs or repository AGENTS.md were found.
+- Extracted the existing enabled-provider construction into a private helper
+  shared by production and tests. Public validation, OTLP exporter creation,
+  sampler policy, batch/queue limits and shutdown budgets remain unchanged.
+- Five in-memory-export cases pass with the race detector: ratio-one root,
+  local/remote unsampled parents at ratio one, and local/remote sampled parents
+  at the smallest positive root ratio. Remote cases use actual W3C extraction.
+  Checks inspect recording/sample flags, exact export count and parent/trace
+  identity after a three-second-budget ForceFlush; no sleeps or Collector.
+- Mutation check: temporarily removing ParentBased caused all four parent cases
+  to fail (exit 1). Restored the production strategy before full verification.
+  This is regression sensitivity evidence, not a newly discovered runtime bug.
+- `timeout 60 make verify` passed formatting, vet, race tests, all 78 Python
+  tests, six static builds and process smoke. `git diff --check` passed.
+- No real PostgreSQL, browser E2E or Collector integration was run locally.
+  The tests prove provider sampling and batch delivery to memory, not OTLP
+  network delivery, empirical sampling rates or production trace availability.

@@ -70,6 +70,12 @@ func New(ctx context.Context, cfg Config) (*Provider, error) {
 	if err != nil {
 		return nil, fmt.Errorf("create OTLP trace exporter: %w", err)
 	}
+	return newEnabledProvider(cfg, exporter), nil
+}
+
+// newEnabledProvider shares the production sampler and bounded processor with
+// tests using an in-memory exporter. Call only after configuration validation.
+func newEnabledProvider(cfg Config, exporter sdktrace.SpanExporter) *Provider {
 	provider := sdktrace.NewTracerProvider(
 		sdktrace.WithResource(resource.NewSchemaless(attribute.String("service.name", cfg.ServiceName))),
 		sdktrace.WithSampler(sdktrace.ParentBased(sdktrace.TraceIDRatioBased(cfg.SampleRatio))),
@@ -80,7 +86,7 @@ func New(ctx context.Context, cfg Config) (*Provider, error) {
 			sdktrace.WithExportTimeout(exportTimeout),
 		),
 	)
-	return &Provider{tracerProvider: provider, shutdown: provider.Shutdown}, nil
+	return &Provider{tracerProvider: provider, shutdown: provider.Shutdown}
 }
 
 // Tracer returns the process tracer. Disabled providers return a no-op tracer.
