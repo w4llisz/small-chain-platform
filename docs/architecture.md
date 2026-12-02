@@ -654,7 +654,11 @@ When enabled, the OTLP/HTTP batch processor
 holds at most 256 spans, sends at most 64 per batch, waits at most one second to
 form a batch and gives each export or shutdown flush two seconds. Export retry
 is disabled. Collector failure can drop evidence and produce a warning but
-cannot change admission, execution or persisted outcome semantics.
+cannot change admission, execution or persisted outcome semantics. A channel-gated
+in-memory-export regression verifies Shutdown drains an ended queued span after
+an in-flight batch and closes the exporter. The non-fatal wrapper is tested for
+its deadline, context cleanup and warning-only failure contract. These checks
+do not prove network delivery or successful flushing after a deadline expires.
 
 `POST /v1/jobs` extracts W3C `traceparent` and creates one server span with a
 fixed name. It records the storage mode, response status, a bounded admission

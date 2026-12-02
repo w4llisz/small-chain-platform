@@ -1125,3 +1125,23 @@ file content again.
 - No real PostgreSQL, browser E2E or Collector integration was run locally.
   The tests prove provider sampling and batch delivery to memory, not OTLP
   network delivery, empirical sampling rates or production trace availability.
+
+## 2026-12-02 — M5.26 tracing shutdown evidence
+
+- Fresh main 86e097653acaabb9948b36913dc475f5f877cbe5 passed all 11 jobs
+  of CI 46624966751. No open PRs or repository AGENTS.md were found.
+- The production enabled-provider constructor is exercised with a channel-gated
+  in-memory exporter: the first batch is blocked, an extra ended span is queued,
+  then Shutdown must complete under a three-second caller budget after release.
+  All 65 unique names must arrive in order before exporter closure. No sleeps,
+  ForceFlush, Collector or global telemetry state are used.
+- The non-fatal wrapper is tested independently with success/failure callbacks:
+  bounded deadline, context cancellation after return, exactly one structured
+  WARN on failure, silence on success, and a nil-provider no-op.
+- Targeted shutdown race tests and `timeout 60 make verify` passed. The latter
+  includes formatting, vet, all race tests, 78 Python tests, six static builds
+  and the full process smoke. `git diff --check` passed.
+- Runtime code is unchanged. This evidence covers successful queue drainage and
+  the warning-only wrapper, not successful delivery after timeout, OTLP network
+  delivery or a real Collector. PostgreSQL, browser E2E and Collector integration
+  were not run locally and remain distinct remote CI gates.
