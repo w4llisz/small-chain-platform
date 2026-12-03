@@ -1145,3 +1145,27 @@ file content again.
   the warning-only wrapper, not successful delivery after timeout, OTLP network
   delivery or a real Collector. PostgreSQL, browser E2E and Collector integration
   were not run locally and remain distinct remote CI gates.
+
+## 2026-12-03 — M5.27 shutdown cancellation boundary
+
+- Fresh main d37b175ac011712cfc67e7fab7f2f39956d75d68 passed all 11 jobs
+  of CI 46862767634. No open PRs or repository AGENTS.md were found.
+- Reviewed the pinned OpenTelemetry SDK v1.47.0 batch processor: Shutdown's
+  caller context bounds waiting, while an in-flight export has an independent
+  export timeout. Corrected the roadmap's planned propagation assumption and
+  the Provider.Shutdown comment; no runtime policy was changed.
+- A race-tested controlled exporter starts a full batch, waits for its export
+  context, and gates completion until the test observes the canceled Shutdown
+  return. The test asserts context.Canceled for the caller, DeadlineExceeded
+  for export and the canceled context reaching later exporter cleanup. Channel
+  synchronization avoids pre-cancel startup races; a five-second outer budget
+  bounds the case. No Collector, network calls or sleeps are used.
+- Initial `timeout 60 make verify` passed formatting/vet but timed out during
+  race tests after dependency downloads (exit 124). Split checks each bounded
+  to 60 seconds then passed: make test (all race tests), make test-scripts smoke
+  (78 Python tests, six static builds, full process smoke). Together these
+  complete the equivalent checks; the initial combined run did not pass.
+- git diff --check passed. Real PostgreSQL, browser E2E and Collector integration
+  were not run locally. Canceled Shutdown is neither successful delivery nor
+  proof that background cleanup has already finished; this test does not assert
+  behavior of exporters that ignore their context in production.

@@ -659,6 +659,11 @@ in-memory-export regression verifies Shutdown drains an ended queued span after
 an in-flight batch and closes the exporter. The non-fatal wrapper is tested for
 its deadline, context cleanup and warning-only failure contract. These checks
 do not prove network delivery or successful flushing after a deadline expires.
+Canceling Shutdown stops caller waiting; it does not cancel an already-running
+batch export in the pinned SDK. That export retains its independent two-second
+deadline. Exporter cleanup can finish later with the canceled shutdown context.
+A synchronized regression checks these separate outcomes; a canceled return
+must not be reported as successful flushing or completed background cleanup.
 
 `POST /v1/jobs` extracts W3C `traceparent` and creates one server span with a
 fixed name. It records the storage mode, response status, a bounded admission

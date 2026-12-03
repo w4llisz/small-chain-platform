@@ -100,7 +100,8 @@ func (p *Provider) Propagator() propagation.TextMapPropagator {
 	return propagation.TraceContext{}
 }
 
-// Shutdown flushes the bounded exporter queue until ctx expires.
+// Shutdown requests queue drainage and waits until completion or ctx cancellation.
+// An in-flight batch export retains its own timeout and may finish after return.
 func (p *Provider) Shutdown(ctx context.Context) error {
 	return p.shutdown(ctx)
 }
