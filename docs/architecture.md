@@ -651,8 +651,9 @@ children follow the parent sampling flag. A ratio of one therefore does not
 override an unsampled parent. Deterministic in-memory-export tests exercise the
 same enabled-provider constructor and inspect flushed spans and parent IDs.
 When enabled, the OTLP/HTTP batch processor
-holds at most 256 spans, sends at most 64 per batch, waits at most one second to
-form a batch and gives each export or shutdown flush two seconds. Export retry
+queues at most 256 spans in addition to an in-flight batch of at most 64,
+waits at most one second to form a batch and gives each export or shutdown
+flush two seconds. Export retry
 is disabled. Collector failure can drop evidence and produce a warning but
 cannot change admission, execution or persisted outcome semantics. A channel-gated
 in-memory-export regression verifies Shutdown drains an ended queued span after
@@ -664,6 +665,14 @@ batch export in the pinned SDK. That export retains its independent two-second
 deadline. Exporter cleanup can finish later with the canceled shutdown context.
 A synchronized regression checks these separate outcomes; a canceled return
 must not be reported as successful flushing or completed background cleanup.
+
+When the export queue is full, ending another sampled span drops that new span
+instead of waiting for exporter capacity. A Go synctest regression gates the
+first batch, fills all 256 queue slots, and ends 64 additional spans before
+releasing export. It verifies producer completion without advancing fake time,
+then checks that only the original 64 plus queued 256 arrive in order at
+shutdown. This bounds the processor backlog by span count, not total process
+memory, and proves no business throughput or OTLP delivery guarantee.
 
 `POST /v1/jobs` extracts W3C `traceparent` and creates one server span with a
 fixed name. It records the storage mode, response status, a bounded admission

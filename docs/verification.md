@@ -1169,3 +1169,28 @@ file content again.
   were not run locally. Canceled Shutdown is neither successful delivery nor
   proof that background cleanup has already finished; this test does not assert
   behavior of exporters that ignore their context in production.
+
+## 2026-12-04 — M5.28 bounded trace queue overload
+
+- Fresh main d11c94226ba6ebb613883351c2d4bbc42aff80a2 passed all 11 jobs
+  of CI 47091745359. No open PRs or repository AGENTS.md were found.
+- A synctest bubble exercises the production enabled-provider constructor with
+  the existing gated exporter. After 64 spans enter the blocked export, the
+  producer fills the 256-span queue and ends 64 overflow spans. It must finish
+  before exporter release without advancing fake time. Shutdown then exports
+  exactly the first 320 names in order and closes the exporter. No sleeps,
+  global telemetry configuration, Collector or network calls are used.
+- Targeted race test passed. Temporarily adding WithBlocking made it fail with
+  the explicit saturated-queue producer assertion (exit 1); the original
+  production file was restored byte-for-byte and the targeted race test passed
+  again. This demonstrates regression sensitivity, not a new runtime defect.
+- `timeout 60 make verify` passed formatting, vet, all race tests and 78 Python
+  tests, then reached its time limit during the first static build (exit 124).
+  `timeout 60 make smoke` then passed all six static builds and the full process
+  smoke. These split checks complete the equivalent verification; the initial
+  combined command did not pass. `git diff --check` passed.
+- Runtime policy is unchanged. Architecture documentation now distinguishes
+  the 256 queued spans from the additional in-flight batch of at most 64. The
+  fixture proves nonblocking span completion and drop behavior, not HTTP/job
+  throughput, total process memory bounds or OTLP network delivery. Real
+  PostgreSQL, browser E2E and Collector integration were not run locally.
