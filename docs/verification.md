@@ -1194,3 +1194,24 @@ file content again.
   fixture proves nonblocking span completion and drop behavior, not HTTP/job
   throughput, total process memory bounds or OTLP network delivery. Real
   PostgreSQL, browser E2E and Collector integration were not run locally.
+
+## 2026-12-05 — M5.29 HTTP isolation from trace overload
+
+- Fresh main f7f373dcd7e5542610812c33296da205353ae588 passed all 11 jobs
+  of CI 47313955564. No open PRs or repository AGENTS.md were found.
+- The new handler-level synctest uses the production provider constructor,
+  gated exporter, real HTTP handler and real memory checksum engine. With a
+  blocked 64-span export and all 256 queue slots occupied, three requests must
+  finish before exporter release without advancing fake time: 202 acceptance,
+  200 same-ID replay with its replay header, and 409 for changed payload.
+  GET must observe the original checksum succeeded in one attempt. Shutdown
+  exports exactly the 320 filler spans, excluding the dropped admission spans.
+- Targeted race test passed. Temporarily enabling WithBlocking produced the
+  expected handler-blocked assertion (exit 1); tracing.go was restored
+  byte-for-byte before full verification. No runtime policy changed.
+- `timeout 60 make verify` passed formatting, vet, all race tests, 78 Python
+  tests, six static builds and full real-process smoke. git diff --check passed.
+- This checks ServeHTTP completion including deferred span.End, not just
+  ResponseRecorder status writes. No listening HTTP server, real PostgreSQL,
+  browser E2E or Collector was used for the new fixture. It is isolation
+  evidence, not network delivery, production latency or throughput measurement.

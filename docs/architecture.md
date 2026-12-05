@@ -674,6 +674,13 @@ then checks that only the original 64 plus queued 256 arrive in order at
 shutdown. This bounds the processor backlog by span count, not total process
 memory, and proves no business throughput or OTLP delivery guarantee.
 
+A separate handler-level synctest uses the same production provider and the real
+memory engine while this queue remains full. Submit, replay and conflicting
+submit return 202, 200 and 409 before exporter release; replay keeps the same
+job ID and the accepted checksum task succeeds in one attempt. This exercises
+ServeHTTP including its deferred span.End, not a listening HTTP server or the
+PostgreSQL backend. Trace loss is acceptable here; altered task semantics are not.
+
 `POST /v1/jobs` extracts W3C `traceparent` and creates one server span with a
 fixed name. It records the storage mode, response status, a bounded admission
 outcome, replay state and the generated 32-character job ID. The API log adds
