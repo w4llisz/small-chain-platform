@@ -1215,3 +1215,27 @@ file content again.
   ResponseRecorder status writes. No listening HTTP server, real PostgreSQL,
   browser E2E or Collector was used for the new fixture. It is isolation
   evidence, not network delivery, production latency or throughput measurement.
+
+## 2026-12-06 — M5.30 HTTP drain boundary and trace classification
+
+- Fresh main bd44ba81f9128da720bb681c673d7c6e1ab12e47 passed all 11 jobs
+  of CI 47511005326. No open PRs or repository AGENTS.md were found.
+- A channel-gated memory executor keeps an accepted job running while repeated
+  API StopAdmission calls close admission. New keys, same-key replays and
+  conflicting payloads must all return 503 with error code draining and no
+  success/replay headers. GET preserves the exact running snapshot; readiness
+  becomes 503 while liveness remains 200. After release, the accepted job
+  finishes once with the expected checksum and remains readable.
+- The targeted race regression failed on the old handler (exit 1): all three
+  rejection spans lacked small_chain.admission.outcome. The early return now
+  records draining, matching the existing backend-error classification. Tests
+  inspect the three exported spans for outcome/status and absence of job IDs.
+- `timeout 60 make verify` passed formatting, vet, all race tests including the
+  new regression, 78 Python tests, six static builds and full process smoke.
+  git diff --check passed.
+- The new test uses a synchronous in-memory exporter and bounded channel/context
+  waits, not sleeps or a Collector. No local PostgreSQL, browser E2E or OTLP
+  network test ran. This proves the memory-handler drain boundary and shared
+  rejection classification, not a concurrent PostgreSQL commit or socket-level
+  connection draining. HTTP replay rejection during drain remains intentional;
+  direct memory-engine replay has a different boundary.

@@ -81,6 +81,17 @@ Timeout is a terminal failure in M1, since blindly retrying deadlines can amplif
 
 An attempt gets a child deadline of the job context, canceled immediately after return. A result returned after its deadline fails even with nil executor error. Runtime shutdown uses one total budget for HTTP drain plus worker drain; expiry cancels all nonterminal jobs and returns an error exit status.
 
+The HTTP admission gate closes before request decoding or backend submission.
+After `API.StopAdmission`, every new POST returns 503 `draining`, including
+same-key replays and conflicts, and its admission span records that outcome.
+This differs from calling the memory engine directly, where retained-key replay
+is still supported after its queue closes. Repeated API stop calls are safe;
+readiness returns 503 while liveness and existing-job reads remain available.
+Stopping admission does not cancel accepted execution: a gated-executor test
+checks the running record is unchanged and completes successfully after release.
+The test covers the memory handler and trace classification, not a concurrent
+PostgreSQL transaction or the HTTP server's connection-drain protocol.
+
 ## Explicit tradeoffs
 
 | Decision | Benefit | Cost / upgrade trigger |

@@ -169,6 +169,7 @@ func (w *statusWriter) Write(p []byte) (int, error) {
 
 func (a *API) submit(w http.ResponseWriter, r *http.Request) {
 	if !a.accepting.Load() {
+		setAdmissionOutcome(r.Context(), "draining")
 		writeError(w, http.StatusServiceUnavailable, "draining", jobs.ErrClosed.Error())
 		return
 	}
