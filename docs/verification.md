@@ -1239,3 +1239,25 @@ file content again.
   rejection classification, not a concurrent PostgreSQL commit or socket-level
   connection draining. HTTP replay rejection during drain remains intentional;
   direct memory-engine replay has a different boundary.
+
+## 2026-12-07 — M5.31 decode rejection trace classification
+
+- Fresh main e8edfc0a90b09aa0b37c24bdeec67ab6d3a973c2 passed all 11 jobs
+  of CI 47639422100. No open PRs or repository AGENTS.md were found.
+- Eight handler table cases inspect HTTP error code/status and the exported
+  admission outcome/status: oversized first JSON value, oversized trailing
+  whitespace, malformed JSON, unknown field, second JSON value, trailing
+  garbage, missing idempotency key and invalid task spec. Rejection spans must
+  omit job/replay attributes and private input markers; a corrected request
+  using the rejected key must be newly accepted rather than replayed.
+- Before the fix, the two oversized cases failed (exit 1): HTTP 413 reported
+  body_too_large while tracing reported invalid_json. The other six passed.
+  decodeError now owns both response and trace classification. HTTP status,
+  messages, body limit and backend behavior are unchanged.
+- `timeout 60 make verify` passed formatting, vet, all race tests including
+  these cases, 78 Python tests, six static builds and full process smoke.
+  git diff --check passed.
+- The new cases use the real memory handler and synchronous in-memory trace
+  exporter. No real PostgreSQL, browser E2E or Collector was run locally.
+  The tests prove classification and rejection/key reuse, not OTLP delivery,
+  socket behavior or production workload performance.

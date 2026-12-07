@@ -698,6 +698,14 @@ outcome, replay state and the generated 32-character job ID. The API log adds
 the SDK-generated trace and span IDs. It never exports request payloads,
 idempotency keys, error text or baggage.
 
+Decode failures use the same bounded classification in the HTTP error and the
+admission span: `body_too_large` for the 16 KiB body limit and `invalid_json`
+for malformed/unknown-field/multiple-value JSON. The limit also applies while
+checking for trailing data after the first value. Semantic spec/key validation
+remains `invalid_request`. Rejection tests inspect status, outcome, absence of
+job/replay attributes and sensitive input, then verify the rejected key can
+still create a new job. These are handler tests with an in-memory exporter.
+
 Each durable claim creates one consumer span around executor, heartbeat and
 outcome persistence. Its fixed attribute set is job ID, numeric attempt,
 numeric fencing version and a bounded outcome such as `succeeded`, `retrying`,

@@ -179,8 +179,7 @@ func (a *API) submit(w http.ResponseWriter, r *http.Request) {
 	dec.DisallowUnknownFields()
 	var spec jobs.Spec
 	if err := dec.Decode(&spec); err != nil {
-		setAdmissionOutcome(r.Context(), "invalid_json")
-		decodeError(w, err)
+		decodeError(r.Context(), w, err)
 		return
 	}
 	var extra any
@@ -188,8 +187,7 @@ func (a *API) submit(w http.ResponseWriter, r *http.Request) {
 		if err == nil {
 			err = errors.New("multiple JSON values")
 		}
-		setAdmissionOutcome(r.Context(), "invalid_json")
-		decodeError(w, err)
+		decodeError(r.Context(), w, err)
 		return
 	}
 	j, replay, err := a.backend.Submit(r.Context(), r.Header.Get("Idempotency-Key"), spec)
@@ -237,12 +235,14 @@ func admissionErrorOutcome(err error) string {
 	}
 }
 
-func decodeError(w http.ResponseWriter, err error) {
+func decodeError(ctx context.Context, w http.ResponseWriter, err error) {
 	var tooLarge *http.MaxBytesError
 	if errors.As(err, &tooLarge) {
+		setAdmissionOutcome(ctx, "body_too_large")
 		writeError(w, http.StatusRequestEntityTooLarge, "body_too_large", "request body exceeds 16 KiB")
 		return
 	}
+	setAdmissionOutcome(ctx, "invalid_json")
 	writeError(w, http.StatusBadRequest, "invalid_json", "expected one JSON object with known fields")
 }
 
