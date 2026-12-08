@@ -1261,3 +1261,30 @@ file content again.
   exporter. No real PostgreSQL, browser E2E or Collector was run locally.
   The tests prove classification and rejection/key reuse, not OTLP delivery,
   socket behavior or production workload performance.
+
+## 2026-12-08 — M5.32 exact HTTP body boundaries
+
+- Fresh main b0095cd7a02853e6cbe4c47fb9afacc6dbcc4ce6 passed all 11 jobs
+  of [CI 47796942145](https://github.com/w4llisz/small-chain-platform/actions/runs/47796942145).
+  No open PRs or applicable AGENTS.md were found.
+- TestAdmissionBodyBoundaries adds 16 real TCP/HTTP/1.1 cases. The server
+  verifies Content-Length versus chunked framing. Leading/trailing whitespace
+  brings valid JSON to 16,383, 16,384 or 16,385 bytes: the first two accept,
+  the last returns 413 body_too_large. Separate multibyte UTF-8 payloads of
+  4,096/4,097 bytes verify acceptance versus 400 invalid_request while the
+  complete HTTP body stays below its own limit. Each request has a two-second
+  context deadline; no polling or sleeps are used.
+- Rejected requests can submit corrected input under the same key. Accepted
+  requests replay with the same Location after whitespace removal, proving
+  normalization is distinct from wire representation.
+- Targeted race tests passed. Temporarily reducing the HTTP limit by one byte
+  failed the four 16,384-byte cases; increasing it by one failed the four
+  16,385-byte cases (both commands exited 1). The original limit was restored
+  before full validation; no production code changed.
+- On Linux amd64 / Go 1.27.3, `timeout 60 make verify` completed successfully:
+  formatting, vet, all race tests, 78 Python tests, six static binaries and
+  full real-process smoke. `git diff --check` passed.
+- These tests use the memory backend over loopback HTTP. No local PostgreSQL,
+  browser E2E, Collector, proxy or HTTP/2 verification ran. Those untested
+  boundaries are not implied by this result; the existing CI gates will run
+  against the new commit. No throughput or latency claim is made.

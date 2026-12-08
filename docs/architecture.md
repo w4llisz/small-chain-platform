@@ -706,6 +706,15 @@ remains `invalid_request`. Rejection tests inspect status, outcome, absence of
 job/replay attributes and sensitive input, then verify the rejected key can
 still create a new job. These are handler tests with an in-memory exporter.
 
+A separate real HTTP/1.1 test verifies the inclusive 16,384-byte request-body
+limit with leading and trailing JSON whitespace, using both Content-Length and
+chunked transfer encoding. A 16,385-byte body returns 413 before admission;
+whitespace within the limit does not change idempotent replay identity. The
+decoded payload has an independent 4,096-byte UTF-8 limit (not a character
+count): a 4,097-byte payload in a smaller HTTP body returns 400 invalid_request.
+Neither rejection consumes its idempotency key. These tests use the memory
+backend; they do not establish proxy, HTTP/2 or database transport behavior.
+
 Each durable claim creates one consumer span around executor, heartbeat and
 outcome persistence. Its fixed attribute set is job ID, numeric attempt,
 numeric fencing version and a bounded outcome such as `succeeded`, `retrying`,
