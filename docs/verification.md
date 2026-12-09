@@ -1288,3 +1288,31 @@ file content again.
   browser E2E, Collector, proxy or HTTP/2 verification ran. Those untested
   boundaries are not implied by this result; the existing CI gates will run
   against the new commit. No throughput or latency claim is made.
+
+## 2026-12-09 — M5.33 interrupted request bodies
+
+- Fresh main 17f97a558656054ef810cdfd88fa0177eb69f719 passed all 11 jobs
+  of [CI 48038981685](https://github.com/w4llisz/small-chain-platform/actions/runs/48038981685).
+  No open PRs or applicable AGENTS.md were found.
+- Six injected-reader cases cover incomplete JSON, complete JSON and trailing
+  whitespace, returning a private synthetic error either with the last bytes
+  or on the next Read. Two real TCP tests advertise a larger Content-Length
+  than the sent incomplete/complete JSON and half-close the write side.
+  Dial/read/write operations have bounded deadlines, without sleeps.
+- All eight targeted race cases passed: 400 invalid_json, zero backend Submit
+  calls, no success headers, and corrected same-key submission accepted as new.
+  Injected bodies are closed, and private read-error text is not returned.
+- Temporarily removing the second Decode/end-of-body check (and its unused io
+  import) produced five behavioral failures: four complete-JSON reader cases
+  and the complete-JSON truncated TCP case returned 202. The original code was
+  restored before full verification. An initial mutation attempt failed to
+  compile due to the unused import and is not counted as behavioral evidence.
+- The new tests use the memory backend and shared HTTP admission boundary.
+  No local PostgreSQL, browser E2E or Collector was exercised. A half-closed TCP
+  connection can still receive a response; this does not imply a fully
+  disconnected client receives one, or that already-committed work is undone.
+  No production behavior, error classification or performance claim changed.
+- Linux amd64 / Go 1.27.3: `timeout 60 make verify` completed successfully,
+  including formatting, vet, all race tests, 78 Python tests, six static builds
+  and real-process smoke. `git diff --check` passed. New-commit CI is checked
+  after publication; the baseline CI above is not its result.

@@ -715,6 +715,16 @@ count): a 4,097-byte payload in a smaller HTTP body returns 400 invalid_request.
 Neither rejection consumes its idempotency key. These tests use the memory
 backend; they do not establish proxy, HTTP/2 or database transport behavior.
 
+Admission also requires successful end-of-body validation, not only decoding
+the first JSON object. Injected read errors (returned with bytes or on the next
+read) and real HTTP/1.1 bodies shorter than Content-Length return 400
+`invalid_json`, even when the received prefix is a complete valid task. Tests
+wrap the backend to prove Submit is never called, check body closure for
+injected readers, and accept corrected input with the same key. Read-error
+text is not returned to the client. This preserves the existing response
+classification; it does not guarantee a response reaches a disconnected client
+or roll back a task whose admission already committed.
+
 Each durable claim creates one consumer span around executor, heartbeat and
 outcome persistence. Its fixed attribute set is job ID, numeric attempt,
 numeric fencing version and a bounded outcome such as `succeeded`, `retrying`,
