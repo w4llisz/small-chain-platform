@@ -190,6 +190,17 @@ func (a *API) submit(w http.ResponseWriter, r *http.Request) {
 		decodeError(r.Context(), w, err)
 		return
 	}
+	// Cancellation observed before admission must not create work. Once Submit
+	// starts, its outcome may be committed; do not override a successful result.
+	if err := r.Context().Err(); err != nil {
+		outcome := "request_canceled"
+		if errors.Is(err, context.DeadlineExceeded) {
+			outcome = "request_timeout"
+		}
+		setAdmissionOutcome(r.Context(), outcome)
+		writeError(w, http.StatusRequestTimeout, outcome, "request context ended before admission")
+		return
+	}
 	j, replay, err := a.backend.Submit(r.Context(), r.Header.Get("Idempotency-Key"), spec)
 	if err != nil {
 		setAdmissionOutcome(r.Context(), admissionErrorOutcome(err))

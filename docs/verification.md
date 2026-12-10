@@ -1316,3 +1316,36 @@ file content again.
   including formatting, vet, all race tests, 78 Python tests, six static builds
   and real-process smoke. `git diff --check` passed. New-commit CI is checked
   after publication; the baseline CI above is not its result.
+
+## 2026-12-10 — M5.34 pre-admission request context
+
+- Fresh main 0301fcca6600fc6e1ae9991c7a65289b1f4c57c7 passed all 11 jobs
+  of CI 48281462114. No applicable AGENTS.md was found. Open dependency PRs
+  #9 through #14 were reviewed for overlap and check results; no dependency
+  changes are included here. PR #10 has an independent known verify failure:
+  job 148305563719 logs show the toolchain consistency test comparing Docker
+  1.27.4 against 1.27.3. Its coordinated upgrade remains the next task.
+- Before the fix, three targeted race cases returned 202 and called Submit:
+  an already-canceled context, a past deadline, and a reader canceling context
+  when the second Decode reaches EOF. No sleeps are needed. The memory adapter
+  discards context; source review of PostgreSQL Submit shows it passes context
+  to BeginTx and SQL operations. No live database cancellation result is claimed.
+- The shared HTTP handler now checks context after full body validation and
+  before Submit. Tests require 408 request_canceled/request_timeout, matching
+  trace status/outcome, no job identity or success headers, zero backend calls,
+  and fresh acceptance when retrying the rejected key with a live context.
+  A fourth case cancels after successful Submit and preserves 202 and same-job
+  replay, avoiding a false assertion that cancellation undoes committed work.
+- The first full verification caught the new test inheriting the environment's
+  1% sampling ratio (no recorded spans). The fixture now explicitly uses
+  AlwaysSample with its synchronous in-memory exporter; runtime sampling is
+  unchanged. No PostgreSQL integration, browser E2E or Collector ran locally.
+- The checkpoint cannot close the race between checking context and admission.
+  A disconnected client may receive no response; cancellation during commit
+  can leave acceptance uncertain. Retrying the same idempotency key remains
+  necessary. This change does not alter direct engine semantics or classify
+  errors returned after a backend Submit has started.
+- After fixing the fixture, `timeout 60 make verify` passed on Linux amd64 /
+  Go 1.27.3: formatting, vet, all race tests, 78 Python tests, six static builds
+  and full real-process smoke. `git diff --check` passed. New-commit CI is
+  inspected after publication; baseline CI is not evidence for the new commit.

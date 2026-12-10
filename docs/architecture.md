@@ -725,6 +725,19 @@ text is not returned to the client. This preserves the existing response
 classification; it does not guarantee a response reaches a disconnected client
 or roll back a task whose admission already committed.
 
+After successful body decoding and end-of-body validation, the shared HTTP
+admission path checks the request context before calling either backend. An
+already-canceled context returns 408 `request_canceled`; an expired deadline
+returns 408 `request_timeout`, with matching admission trace outcomes and no
+job/replay attribution. A fresh request can reuse the rejected key. This closes
+the memory adapter's previously ignored-context path; PostgreSQL passes context
+into BeginTx and subsequent SQL operations. This is a pre-admission checkpoint,
+not atomic cancellation with commit: cancellation racing after the check may
+still allow acceptance. A successful Submit is never replaced by a context
+error afterward. Clients uncertain about acceptance should retry the same key.
+Tests cover the memory handler and a canceled-at-EOF reader without sleeps;
+they do not prove cancellation races against a live PostgreSQL commit.
+
 Each durable claim creates one consumer span around executor, heartbeat and
 outcome persistence. Its fixed attribute set is job ID, numeric attempt,
 numeric fencing version and a bounded outcome such as `succeeded`, `retrying`,
