@@ -1349,3 +1349,29 @@ file content again.
   Go 1.27.3: formatting, vet, all race tests, 78 Python tests, six static builds
   and full real-process smoke. `git diff --check` passed. New-commit CI is
   inspected after publication; baseline CI is not evidence for the new commit.
+
+## 2026-12-11 — M5.35 coordinated Go toolchain update
+
+- Fresh main f3103a2b0fcdb1438501edb1984df49c60d8f514 passed all 11 jobs
+  of CI 48531175227. No applicable AGENTS.md was found. Open PRs #9–#14
+  were inspected; this increment integrates only #10, retaining original
+  commit 2aabd41d2c20499cb57f187673d9f6d8ac7d8e52 as a merge parent.
+- Applying its Docker-only update reproduced the known consistency failure:
+  test_build_toolchain_has_one_exact_version compared 1.27.4 with 1.27.3.
+  Docker and .go-version now select 1.27.4 together. README, current candidate
+  release notes and fresh-clone checklist commands match. go.mod keeps the
+  1.27.0 language baseline; historical measurements/reviews are not rewritten.
+- Two release-bundle test fixtures now derive their version from .go-version.
+  A new negative test rejects mismatched embedded binary toolchain metadata,
+  preserving strict verification instead of weakening the consistency gate.
+- Downloaded and ran Go 1.27.4 locally; check-toolchain.sh verified it. The first
+  `timeout 60 make verify` passed formatting, vet, all race tests and 78 Python
+  tests, then timed out during static builds (exit 124). A separate bounded
+  `make smoke` completed all six static builds and the full process smoke.
+  After adding the negative case, all 79 Python tests passed. Formatting was
+  also checked with gofmt from the 1.27.4 toolchain, and go version -m confirmed
+  all six built binaries embed go1.27.4. git diff --check passed.
+- No local Docker build, PostgreSQL service, browser E2E or Collector was run.
+  These and main-only packaged-artifact gates must run on the merged commit;
+  the prior PR's postgres/E2E/web successes are not merged-commit evidence.
+  No release tag or cloud resource was created.

@@ -42,7 +42,7 @@ cannot satisfy a gate accidentally:
 ```sh
 git clone https://github.com/w4llisz/small-chain-platform.git
 cd small-chain-platform
-test "$(cat .go-version)" = "1.27.3"
+test "$(cat .go-version)" = "1.27.4"
 make verify
 go mod verify
 go test -tags=integration -run '^$' ./internal/postgres ./internal/dbworker ./internal/httpapi

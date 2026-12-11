@@ -20,8 +20,8 @@ from scripts.release_bundle_smoke import SmokeError, extract_archive, read_archi
 REPOSITORY = "w4llisz/small-chain-platform"
 SHA = "a" * 40
 VERSION = "v0.1.0"
-TOOLCHAIN = "go1.27.3"
 ROOT = Path(__file__).resolve().parents[1]
+TOOLCHAIN = "go" + (ROOT / ".go-version").read_text(encoding="utf-8").strip()
 
 
 class ReleaseBundleSmokeTest(unittest.TestCase):

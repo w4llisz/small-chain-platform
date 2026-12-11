@@ -8,7 +8,7 @@ Submit a task through HTTP, observe its lifecycle, retry transient failures, and
 
 ## Try it in five minutes
 
-Prerequisites: Go 1.27.3 (the exact build version is recorded in `.go-version`); `make` and Python 3 for full verification. The race detector requires a C compiler. The M1 server uses the Go standard library; the optional PostgreSQL store uses pgx, pinned in `go.mod`/`go.sum`.
+Prerequisites: Go 1.27.4 (the exact build version is recorded in `.go-version`); `make` and Python 3 for full verification. The race detector requires a C compiler. The M1 server uses the Go standard library; the optional PostgreSQL store uses pgx, pinned in `go.mod`/`go.sum`.
 
 ```sh
 make verify       # formatting, vet, race tests, build, real-process smoke test

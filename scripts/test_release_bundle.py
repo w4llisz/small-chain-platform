@@ -21,8 +21,8 @@ from scripts.release_bundle import (
 REPOSITORY = "w4llisz/small-chain-platform"
 SHA = "a" * 40
 VERSION = "v0.1.0"
-TOOLCHAIN = "go1.27.3"
 ROOT = Path(__file__).resolve().parents[1]
+TOOLCHAIN = "go" + (ROOT / ".go-version").read_text(encoding="utf-8").strip()
 
 
 def valid_inspector(path: Path) -> dict[str, object]:
@@ -167,6 +167,19 @@ class ReleaseBundleTest(unittest.TestCase):
                 SHA,
                 VERSION,
                 inspector=wrong_module,
+            )
+
+    def test_embedded_toolchain_must_match_selected_version(self):
+        _temporary, _root, archive = self.make_fixture()
+
+        def wrong_toolchain(path: Path) -> dict[str, object]:
+            details = valid_inspector(path)
+            details["go_version"] = "go0.0.0"
+            return details
+
+        with self.assertRaisesRegex(BundleError, "embedded Go metadata"):
+            verify_bundle(
+                archive, REPOSITORY, SHA, VERSION, inspector=wrong_toolchain
             )
 
     def test_workflow_builds_only_after_candidate_attestation(self):

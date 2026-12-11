@@ -834,6 +834,10 @@ job. The Docker builder uses the same exact patch version; `go.mod` retains the
 Go 1.27.0 language compatibility floor. A repository test checks these three
 roles separately so a toolchain update cannot leave CI and the release image on
 different patch versions.
+Release-bundle test fixtures also read `.go-version`; a negative embedded
+metadata case verifies that an archive claiming the selected version cannot
+contain a binary built with another Go version. Historical evidence retains
+the toolchain used for that original run.
 
 The release checklist treats a tag as the output of one immutable candidate,
 not a rolling statement about `main`. Local checks prove source, race tests,
