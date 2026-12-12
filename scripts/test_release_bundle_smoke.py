@@ -91,7 +91,7 @@ class ReleaseBundleSmokeTest(unittest.TestCase):
         )
         packaged = workflow.split("  packaged-smoke:\n", 1)[1]
         self.assertIn("    needs: [release-bundle]\n", packaged)
-        self.assertIn('gh run download "$GITHUB_RUN_ID"', packaged)
+        self.assertIn('python3 scripts/download_artifact.py "$GITHUB_RUN_ID"', packaged)
         self.assertIn('make release-bundle-smoke RELEASE_SHA="$GITHUB_SHA"', packaged)
         self.assertNotIn("actions/setup-go", packaged)
 

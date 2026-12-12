@@ -249,7 +249,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: >-
-          timeout 60s gh run download "$GITHUB_RUN_ID"
+          timeout 60s python3 scripts/download_artifact.py "$GITHUB_RUN_ID"
           --repo "$GITHUB_REPOSITORY"
           --name "release-bundle-$GITHUB_SHA"
           --dir artifacts/release-bundle
@@ -296,7 +296,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: >-
-          timeout 60s gh run download "$GITHUB_RUN_ID"
+          timeout 60s python3 scripts/download_artifact.py "$GITHUB_RUN_ID"
           --repo "$GITHUB_REPOSITORY"
           --name "release-bundle-$GITHUB_SHA"
           --dir artifacts/release-bundle
@@ -334,10 +334,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          timeout 60s gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --name "candidate-$GITHUB_SHA" --dir artifacts/candidate-evidence-input/candidate
-          timeout 60s gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --name "release-bundle-$GITHUB_SHA" --dir artifacts/candidate-evidence-input/release
-          timeout 60s gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --name "packaged-smoke-$GITHUB_SHA" --dir artifacts/candidate-evidence-input/memory
-          timeout 60s gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --name "packaged-postgres-smoke-$GITHUB_SHA" --dir artifacts/candidate-evidence-input/postgres
+          timeout 60s python3 scripts/download_artifact.py "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --name "candidate-$GITHUB_SHA" --dir artifacts/candidate-evidence-input/candidate
+          timeout 60s python3 scripts/download_artifact.py "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --name "release-bundle-$GITHUB_SHA" --dir artifacts/candidate-evidence-input/release
+          timeout 60s python3 scripts/download_artifact.py "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --name "packaged-smoke-$GITHUB_SHA" --dir artifacts/candidate-evidence-input/memory
+          timeout 60s python3 scripts/download_artifact.py "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --name "packaged-postgres-smoke-$GITHUB_SHA" --dir artifacts/candidate-evidence-input/postgres
       - name: Build strict candidate evidence index
         run: make candidate-evidence-summary RELEASE_SHA="$GITHUB_SHA" RELEASE_RUN_ID="$GITHUB_RUN_ID"
       - name: Preserve candidate evidence summary

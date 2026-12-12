@@ -926,7 +926,14 @@ artifact neither tags the commit nor signs or publishes a GitHub Release.
 
 The `packaged-smoke` job depends on `release-bundle` and downloads that job's
 uploaded archive by run ID and commit-bound artifact name. It has no Go setup
-step. The consumer repeats the bounded regular-file, canonical metadata and
+step. Artifact consumers use a shared download helper: two attempts of at most
+25 seconds each under the workflow's existing 60-second outer deadline. Each
+attempt extracts into a fresh sibling temporary directory; only successful
+downloads are renamed to the destination. Exhaustion fails the job and existing
+destinations are rejected. This tolerates a transient download failure without
+relaxing artifact identity or downstream integrity checks.
+
+The consumer repeats the bounded regular-file, canonical metadata and
 SHA-256 checks before writing fixed paths into a newly created directory; it
 never calls `tar.extract` on archive-controlled paths.
 

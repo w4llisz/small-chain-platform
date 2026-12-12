@@ -65,7 +65,7 @@ class ReleaseBundlePostgresSmokeTest(unittest.TestCase):
         packaged = workflow.split("  packaged-postgres-smoke:\n", 1)[1]
         self.assertIn("    needs: [packaged-smoke]\n", packaged)
         self.assertIn("      postgres:\n", packaged)
-        self.assertIn('gh run download "$GITHUB_RUN_ID"', packaged)
+        self.assertIn('python3 scripts/download_artifact.py "$GITHUB_RUN_ID"', packaged)
         self.assertIn(
             'make release-bundle-postgres-smoke RELEASE_SHA="$GITHUB_SHA"',
             packaged,

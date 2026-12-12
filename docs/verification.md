@@ -1375,3 +1375,30 @@ file content again.
   These and main-only packaged-artifact gates must run on the merged commit;
   the prior PR's postgres/E2E/web successes are not merged-commit evidence.
   No release tag or cloud resource was created.
+
+## 2026-12-12 — M5.36 bounded artifact download retry
+
+- Fresh main bf10040a3436ae737e49d0fa69f7ca88b397ab96, recent commits,
+  README, roadmap, architecture and open PRs #9/#11–#14 were inspected.
+  No applicable AGENTS.md was found; dependency PRs were left unchanged.
+- CI 48768646740 passed verify, postgres, web, E2E, incident, measurement,
+  candidate-attestation and release-bundle. Job 149929955655 failed at
+  "Download the verified candidate archive": gh run download reached the
+  60-second deadline and exited 124. Packaged execution never started;
+  packaged-postgres-smoke and candidate-evidence-summary were skipped.
+  Logs do not establish the underlying network/service cause.
+- All six artifact downloads now use two 25-second attempts, retaining the
+  outer 60-second deadline, exact run/repository/name and downstream checks.
+  Failed attempts are cleaned before retry; only success publishes the
+  destination. An existing destination is rejected without modification.
+- Six helper tests cover successful download, timeout/nonzero retry with
+  partial extraction, exhaustion, existing-directory preservation, workflow
+  wiring and a real fake-gh child process that fails then succeeds.
+  All 85 Python tests passed.
+- Actual Go 1.27.4 passed check-toolchain.sh, formatting, vet and all race
+  tests. timeout 60 make verify reached static build before exit 124;
+  separate timeout 60 make smoke passed all six builds and process smoke.
+  git diff --check passed.
+- Live GitHub artifact transport, PostgreSQL, browser E2E and container gates
+  were not rerun locally. The new main CI must confirm them; local retry
+  tests do not prove the external service has recovered.
