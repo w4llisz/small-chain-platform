@@ -1402,3 +1402,27 @@ file content again.
 - Live GitHub artifact transport, PostgreSQL, browser E2E and container gates
   were not rerun locally. The new main CI must confirm them; local retry
   tests do not prove the external service has recovered.
+
+## 2026-12-13 — M5.37 setup-node v7.2.0 integration
+
+- Fresh main 28d4636d894aa498af09e25e97e2772a9139f669 passed all eleven
+  jobs of CI 48964139572, including both packaged-runtime gates and the
+  aggregate evidence summary. This closes the previous download failure.
+- Read current README, roadmap, architecture, recent commits and open PRs
+  #9/#11–#14; no applicable AGENTS.md was found. Only #9 is integrated,
+  retaining a269f6756200b913db0bf6b79bfe4c3d5282162b as a merge parent.
+- Verified upstream v7.2.0 tag, action inputs and source changes. Workflow
+  diff is exactly two action pins; Node 24.19.0 and cache/permission inputs
+  remain unchanged. See dependencies/setup-node-v7.2.0.md.
+- PR CI 48304589925 passed verify/postgres/web/e2e; main-only jobs were skipped.
+  These older results are not validation of the resulting merge.
+- Local timeout 60 make web-verify passed npm ci, 32 tests, TypeScript checking
+  and Vite production build using Node 24.24.0 and npm 11.21.3. This local
+  runtime differs from the exact Node 24.19.0 selected in CI.
+- Actual Go 1.27.4 passed check-toolchain.sh. Initial timeout 60 make verify
+  passed formatting, vet, race tests and 85 Python tests, then timed out
+  during static build (124). A second bounded make verify completed fully,
+  including all six binary builds and real-process smoke. git diff --check passed.
+- No local PostgreSQL, Chromium E2E or Docker execution was performed. The
+  setup-node action itself runs only in GitHub Actions; merged-head CI must
+  validate installation plus downstream gates. No release/tag was created.
