@@ -1426,3 +1426,31 @@ file content again.
 - No local PostgreSQL, Chromium E2E or Docker execution was performed. The
   setup-node action itself runs only in GitHub Actions; merged-head CI must
   validate installation plus downstream gates. No release/tag was created.
+
+## 2026-12-14 — M5.38 OpenTelemetry 1.48.0 integration
+
+- Fresh main 0e1d53f847013ca2fab28c2d50ae45045926a546 passed all eleven
+  jobs of CI [49098038158](https://github.com/w4llisz/small-chain-platform/actions/runs/49098038158).
+  This closes the setup-node integration follow-up.
+- Read current README, roadmap, architecture, recent commits and open PRs
+  #11–#14; no applicable AGENTS.md was found. Integrated #11 with original
+  a7a54cce9c6a07ee0593ff0c9d2b172bbc84c4bb retained as a merge parent.
+- Reviewed upstream release notes and the exporter module requirements;
+  see dependencies/opentelemetry-v1.48.0.md. Companion API/SDK modules move
+  together to 1.48.0. Go floor 1.27.0 and toolchain 1.27.4 are unchanged.
+- Added a real local HTTP 503 exporter regression: the production constructor
+  sends one POST to /v1/traces and ForceFlush returns an export error.
+  This checks the configured no-retry boundary without a Collector or sleeps.
+- Actual Go 1.27.4 passed check-toolchain.sh. timeout 60 make verify passed
+  formatting, vet, all Go race tests (including the new regression) and 85
+  Python tests, then reached the static build time limit (exit 124).
+  Separate timeout 60 make smoke completed all six builds and process smoke
+  successfully (exit 0). Together these complete the verify target's checks.
+- Bounded go mod tidy -diff, go mod verify and go list -m all passed;
+  module files require no further changes. git diff --check passed.
+- PR CI [48304618398](https://github.com/w4llisz/small-chain-platform/actions/runs/48304618398)
+  passed verify/postgres/web/e2e on its original head, with main-only jobs
+  skipped. Those results are not validation of the integrated commit.
+- No local PostgreSQL, Chromium E2E, Docker or Collector interoperability
+  run was performed. Merged-head CI must validate the integration and
+  packaged-runtime gates. No performance claim, release or tag was made.
