@@ -1454,3 +1454,27 @@ file content again.
 - No local PostgreSQL, Chromium E2E, Docker or Collector interoperability
   run was performed. Merged-head CI must validate the integration and
   packaged-runtime gates. No performance claim, release or tag was made.
+
+## 2026-12-15 — M5.39 OTLP HTTP success-path contract
+
+- Fresh main d0963af7dc89f01153da0e22b9fec1c684b77f22 passed all eleven
+  jobs in CI [49262015325](https://github.com/w4llisz/small-chain-platform/actions/runs/49262015325),
+  including database, E2E and both packaged-runtime gates.
+- Read current README, architecture, roadmap, recent commits and PR state;
+  no applicable AGENTS.md or open PR was found. PRs #12–#14 are closed without
+  separate merges; their API/trace/SDK 1.48.0 requirements are already in main.
+- Added a real local HTTP receiver that decodes OTLP Protobuf after production
+  Provider.Shutdown. It checks one span, service.name, instrumentation scope,
+  trace/span IDs, custom path, POST and content type. Conflicting generic and
+  trace-specific environment endpoints must receive no requests.
+- Go 1.27.4 was obtained and used. Initial dependency/cold-build attempts hit
+  their 60-second limits; the focused telemetry race test then passed, and a
+  second timeout 60 make verify completed successfully, including formatting,
+  vet, all race tests, 85 Python tests, six binary builds and process smoke.
+  Separate bounded make smoke also passed. go mod tidy -diff and go mod verify
+  passed; protobuf dependencies only move from indirect to direct test imports,
+  without any selected version change. git diff --check passed.
+- No local PostgreSQL, browser E2E, Docker, TLS or real Collector check was
+  performed. The local receiver proves wire identity and endpoint routing,
+  not delivery through a Collector pipeline. New-commit CI remains distinct
+  from the previous commit's successful run. No tag or release was created.

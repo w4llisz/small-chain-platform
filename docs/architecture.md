@@ -1012,3 +1012,14 @@ digests. Recorded job/check outcomes are distinguished from the offline check
 performed now. The renderer does not fetch or rerun payloads, check current
 main/CI, sign evidence, authorize a tag or claim production readiness. A real
 historical summary has a preserved reproducible report alongside its raw JSON.
+
+
+## OTLP HTTP wire regression coverage
+
+The production telemetry constructor is also exercised against a local HTTP
+receiver that decodes the actual OTLP Protobuf request. Shutdown must complete
+with one exported span retaining its trace/span IDs, instrumentation scope and
+service.name. A custom URL path and conflicting generic/trace-specific OTLP
+environment endpoints verify that explicit configuration controls routing.
+This complements the HTTP 503 no-retry test and in-memory lifecycle tests;
+it does not validate TLS, a real Collector pipeline or production delivery.
