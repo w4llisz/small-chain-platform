@@ -1478,3 +1478,29 @@ file content again.
   performed. The local receiver proves wire identity and endpoint routing,
   not delivery through a Collector pipeline. New-commit CI remains distinct
   from the previous commit's successful run. No tag or release was created.
+
+## 2026-12-16 — M5.40 stalled OTLP HTTP transport
+
+- Fresh main deae04b60c3cc9d8c547e0c1572194f04128a641 passed all eleven
+  jobs of [CI 49521080725](https://github.com/w4llisz/small-chain-platform/actions/runs/49521080725).
+  Reviewed README, roadmap, architecture, recent commits and open PRs;
+  there were no open PRs or applicable AGENTS.md files.
+- Added real HTTP stalled-response coverage through the production constructor.
+  After consuming the body, the receiver withholds headers. Export timeout and
+  explicit ForceFlush cancellation must fail before an independent watchdog,
+  disconnect the transport without retry, and permit a successful next batch.
+- The initial assertion incorrectly required DeadlineExceeded for export timeout.
+  A real run returned the SDK's processor timeout cause instead. Both processor
+  and HTTP exporter have the same budget, so the test now checks failure and
+  independent watchdog/transport cleanup without depending on a private sentinel
+  or error string. Explicit cancellation still requires context.Canceled.
+- Go 1.27.4: initial download/cold compilation checks hit 60-second limits.
+  After correcting the assertion, timeout 60 make verify passed in full:
+  formatting, vet, all race tests, 85 Python tests, six builds and process smoke.
+  The focused stalled-response race test also passed three consecutive runs.
+  Separate make smoke, go mod verify and git diff --check passed.
+- Runtime code, dependencies and timeout budgets are unchanged. Local checks do
+  not establish PostgreSQL, browser E2E, TLS or Collector interoperability;
+  those integration gates remain the new commit's CI responsibility. Business
+  isolation is covered by existing handler/queue tests, not inferred solely
+  from a disconnected HTTP export. No release/tag was created.

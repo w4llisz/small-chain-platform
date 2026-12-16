@@ -1023,3 +1023,14 @@ service.name. A custom URL path and conflicting generic/trace-specific OTLP
 environment endpoints verify that explicit configuration controls routing.
 This complements the HTTP 503 no-retry test and in-memory lifecycle tests;
 it does not validate TLS, a real Collector pipeline or production delivery.
+
+
+A stalled-response test reads the complete HTTP request but withholds response
+headers. Independent watchdogs bound the test while the production export
+budget or explicit ForceFlush cancellation ends the operation. The receiver
+must observe the client disconnect; exactly one failed request is followed by
+a successful second batch on the same provider. This checks transport cleanup
+and recovery, not exactly-once trace delivery. It does not change the distinct
+Shutdown contract: an already-running batch can retain its own export timeout
+after the shutdown caller stops waiting. Existing handler/queue tests provide
+the separate evidence that tracing cannot block job acceptance or completion.
