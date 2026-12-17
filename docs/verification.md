@@ -1504,3 +1504,29 @@ file content again.
   those integration gates remain the new commit's CI responsibility. Business
   isolation is covered by existing handler/queue tests, not inferred solely
   from a disconnected HTTP export. No release/tag was created.
+
+## 2026-12-17 — M5.41 Go 1.27.5 toolchain consistency
+
+- Fresh main 2555c71decf3eb1e35c3e227f8f9ec5176d4feb0 passed all eleven
+  jobs of [CI 49774076013](https://github.com/w4llisz/small-chain-platform/actions/runs/49774076013).
+  Read current README, architecture, roadmap, recent commits and open PRs
+  #15/#16; no applicable AGENTS.md was found.
+- Prioritized the actual failure in PR #15 over the planned OTLP response test.
+  [CI 49799388719](https://github.com/w4llisz/small-chain-platform/actions/runs/49799388719)
+  failed test_build_toolchain_has_one_exact_version: Docker selected 1.27.5
+  while .go-version still selected 1.27.4. Its Go tests, postgres and E2E passed;
+  this was an inconsistent upgrade, not evidence of a Go runtime regression.
+- Integrated original PR commit 1fc942ccb43178f9f82bcffccde0b91c0dcb1fb6
+  as a merge parent. Aligned .go-version, Docker and current setup/release
+  documentation to 1.27.5. All five CI setup steps already use .go-version.
+  go.mod keeps the 1.27.0 language floor; historical evidence is unchanged.
+- Actual Go 1.27.5 passed check-toolchain.sh. Initial timeout 60 make verify
+  passed format/vet and reached race compilation before timeout (124).
+  A second bounded make verify passed completely: all race tests, 85 Python
+  tests including the previously failing contract, six builds and process smoke.
+  Separate bounded make smoke and git diff --check also passed.
+- No local Docker, PostgreSQL or Chromium execution was performed; the new
+  merged-head CI must verify those integration and package gates. PR #16's
+  OTLP protobuf upgrade remains separate. The partial-success response test
+  remains planned, and this increment makes no new telemetry behavior claim.
+  No tag or release was created.
