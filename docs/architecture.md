@@ -1034,3 +1034,15 @@ and recovery, not exactly-once trace delivery. It does not change the distinct
 Shutdown contract: an already-running batch can retain its own export timeout
 after the shutdown caller stops waiting. Existing handler/queue tests provide
 the separate evidence that tracing cannot block job acceptance or completion.
+
+HTTP 200 alone does not prove complete trace acceptance. The production HTTP
+exporter is tested with both Protobuf and JSON `partial_success` responses.
+With the selected OpenTelemetry SDK, a nonzero `rejected_spans` or nonempty
+`error_message` makes an explicit `ForceFlush` return an error containing the
+receiver's diagnostic when supplied. This includes zero rejected spans with a
+warning message; an empty partial-success object succeeds. No retry or requeue
+occurs: the receiver sees one initial batch and only the new span in the next
+successful batch on the same provider. This is an exporter response contract,
+not evidence that a real Collector persisted accepted spans. The tests do not
+assert background error-handler logging or business-state changes; existing
+business-isolation tests cover the latter separately.

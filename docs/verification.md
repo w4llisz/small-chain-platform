@@ -1530,3 +1530,31 @@ file content again.
   OTLP protobuf upgrade remains separate. The partial-success response test
   remains planned, and this increment makes no new telemetry behavior claim.
   No tag or release was created.
+
+## 2026-12-18 — M5.42 OTLP partial-success responses
+
+- Fresh main cb2ba093f9b9ea53d7a41f5bf2875f85e08f3b68 passed all eleven
+  jobs of [CI 50031589203](https://github.com/w4llisz/small-chain-platform/actions/runs/50031589203).
+  Reviewed README, roadmap, architecture, recent commits and the open PR #16;
+  its [CI 49799402462](https://github.com/w4llisz/small-chain-platform/actions/runs/49799402462)
+  succeeded. No applicable AGENTS.md was found. The dependency update remains
+  separate from this increment.
+- Added eight real local HTTP cases using the production telemetry constructor:
+  Protobuf and JSON responses each cover empty partial success, rejected spans,
+  rejected spans with a message and warning-only partial success. The selected
+  SDK returns a ForceFlush error for either a nonzero rejection count or a
+  nonempty diagnostic, including zero rejected spans with a warning. Empty
+  partial success succeeds. Assertions require one request without retry and
+  a successful next batch containing only its new span, followed by shutdown.
+- Focused Go 1.27.5 race tests passed all eight response cases. Each subtest has
+  a five-second context budget; shell verification commands have 60-second
+  outer limits. Full timeout 60 make verify then passed formatting, vet, all
+  race tests (including decoded next-batch identity checks), 85 Python tests,
+  six binary builds and real-process smoke. Neither command timed out.
+  git diff --check passed before submission.
+- Runtime code, dependency versions and exporter limits are unchanged. No
+  local PostgreSQL, browser E2E, Docker, TLS or real Collector check was run.
+  These tests establish exporter response handling, not Collector persistence,
+  background diagnostic logging or a new business-isolation guarantee. Existing
+  handler/queue tests cover business isolation separately. New-commit CI must
+  provide its own integration/package results. No tag or release was created.
