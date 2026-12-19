@@ -1558,3 +1558,28 @@ file content again.
   background diagnostic logging or a new business-isolation guarantee. Existing
   handler/queue tests cover business isolation separately. New-commit CI must
   provide its own integration/package results. No tag or release was created.
+
+## 2026-12-19 — M5.43 OTLP Protobuf dependency compatibility
+
+- Fresh main a245bf52dc062a3cd0c95451e6104825ab669a62 passed all eleven
+  jobs of [CI 50276113494](https://github.com/w4llisz/small-chain-platform/actions/runs/50276113494).
+  Reviewed README, roadmap, architecture, recent commits and the sole open
+  PR #16. No applicable AGENTS.md was found.
+- Integrated original PR commit 812175e2063b667fc2f861a20d8540fa86672169
+  as a merge parent. Reviewed upstream release/module requirements and direct
+  imports. OTLP v1.12.0 requires the selected x/net and two genproto updates;
+  SDK/exporter versions and runtime policies are unchanged. Details are in
+  [the dependency review](dependencies/otlp-proto-v1.12.0.md).
+- Go 1.27.5: go mod tidy -diff produced no diff and go mod verify passed.
+  Initial timeout 60 make verify passed formatting/vet and reached race
+  compilation, then hit the outer limit (124) after fresh toolchain/dependency
+  downloads. This was not recorded as a successful test run.
+- A second bounded make verify passed completely: formatting, vet, all race
+  tests including OTLP wire/partial-success/cancellation cases, 85 Python tests,
+  six binary builds and real-process smoke. Integration-tag compilation passed
+  for postgres/dbworker/httpapi with no database tests executed. git diff --check
+  passed. The module files match the reviewed PR exactly.
+- Original PR CI 49799402462 passed verify/postgres/web/E2E and skipped its
+  seven main-only gates. No local live PostgreSQL, Chromium, Docker or real
+  Collector execution was performed. The merged main SHA requires its own
+  CI integration/package results. No tag or release was created.
