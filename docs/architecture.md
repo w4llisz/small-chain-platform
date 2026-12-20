@@ -1046,3 +1046,13 @@ successful batch on the same provider. This is an exporter response contract,
 not evidence that a real Collector persisted accepted spans. The tests do not
 assert background error-handler logging or business-state changes; existing
 business-isolation tests cover the latter separately.
+
+Malformed HTTP 200 response bodies are covered separately from valid partial
+success. Local receiver tests return an invalid Protobuf tag, a truncated
+nested message, incomplete JSON or a nonnumeric rejected-span count. ForceFlush
+must fail while its caller context is still live, and exactly one request is
+observed. A subsequent successful export contains only the new span, proving
+the failed batch is not requeued and decoding failure does not poison the
+provider. These tests exercise the selected SDK through the public constructor;
+they do not establish Collector persistence, background logging, TLS behavior
+or a new business-state guarantee.

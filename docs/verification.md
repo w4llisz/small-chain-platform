@@ -1583,3 +1583,27 @@ file content again.
   seven main-only gates. No local live PostgreSQL, Chromium, Docker or real
   Collector execution was performed. The merged main SHA requires its own
   CI integration/package results. No tag or release was created.
+
+## 2026-12-20 — M5.44 malformed OTLP response recovery
+
+- Fresh main 814d529857c345551adeab00c5623caf63860a08 passed all eleven
+  jobs of [CI 50475584851](https://github.com/w4llisz/small-chain-platform/actions/runs/50475584851).
+  Reviewed README, roadmap, architecture and recent commits. No open PR or
+  applicable AGENTS.md was found.
+- Added four production-constructor HTTP cases: invalid Protobuf tag, truncated
+  nested Protobuf message, incomplete JSON and a nonnumeric rejected-span count.
+  Every HTTP 200 response must cause ForceFlush failure before the five-second
+  caller watchdog. Requests are counted and decoded: there is one failed batch,
+  no retry, then one successful batch containing only the new span. Shutdown
+  must succeed without another request.
+- Go 1.27.5 focused race tests passed all four cases under timeout 60, including
+  initial dependency downloads/compilation. No runtime or dependency change
+  was needed; this adds regression evidence for the selected exporter SDK.
+- Full timeout 60 make verify passed formatting, vet, all race tests, 85 Python
+  tests, six binary builds and real-process smoke. Both verification commands
+  completed within their limits. git diff --check passed before submission.
+- No local PostgreSQL, Chromium, Docker, TLS or real Collector check was run.
+  Response handling and later export recovery do not prove persisted delivery
+  or background diagnostic logging. Existing handler/queue tests separately
+  cover business isolation. New-commit integration/package CI remains distinct
+  from the previous main's successful result. No tag or release was created.
