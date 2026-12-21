@@ -50,7 +50,11 @@ go vet -tags=integration ./internal/postgres ./internal/dbworker ./internal/http
 git status --short
 ```
 
-`make verify` covers formatting, vet, race-enabled unit tests, repository
+`make verify` first compares the actual `GO` executable's `env GOVERSION`
+with `.go-version`, including when invoked with `-j`. A mismatch stops before
+formatting, tests or builds start. `GO=/path/to/go` selects an executable for
+both this gate and the Go commands. The remaining checks cover formatting, vet,
+race-enabled unit tests, repository
 contract tests, six static binaries, and a real API process smoke test. The
 tagged integration command compiles database-only test paths without claiming
 to execute PostgreSQL. A clean final status proves the checks did not edit the

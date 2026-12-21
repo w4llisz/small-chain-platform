@@ -35,7 +35,11 @@ test:
 	$(GO) test -race -count=1 -coverprofile=coverage.out ./...
 test-scripts:
 	python3 -m unittest discover -s scripts -p 'test_*.py'
-verify: check-fmt vet test test-scripts build smoke
+.PHONY: check-toolchain
+check-toolchain:
+	./scripts/check-toolchain.sh "$(GO)"
+verify: check-toolchain
+	+$(MAKE) check-fmt vet test test-scripts build smoke
 smoke: build
 	python3 scripts/smoke.py
 fuzz:

@@ -36,3 +36,36 @@ class ToolchainCheckTest(unittest.TestCase):
         result = self.invoke("", 17)
         self.assertEqual(result.returncode, 17)
         self.assertNotIn("verified", result.stdout)
+
+    def test_make_verify_rejects_wrong_selected_go_before_other_checks(self):
+        with tempfile.TemporaryDirectory() as directory:
+            selected = Path(directory) / "selected-go"
+            selected.write_text('#!/bin/sh\n[ "$*" = "env GOVERSION" ] || exit 99\necho go0.0.0\n')
+            selected.chmod(0o755)
+            marker = Path(directory) / "formatter-ran"
+            formatter = Path(directory) / "gofmt"
+            formatter.write_text(f'#!/bin/sh\ntouch "{marker}"\necho unexpected-formatting\n')
+            formatter.chmod(0o755)
+            # Avoid recursively invoking this test if the gate regresses.
+            result = subprocess.run(
+                ["make", "-j4", "-o", "test-scripts", "verify", f"GO={selected}", f"GOFMT={formatter}"],
+                cwd=ROOT, capture_output=True, text=True, timeout=5,
+                env=dict(os.environ, MAKEFLAGS="", MFLAGS=""),
+            )
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("Go toolchain mismatch", result.stderr)
+            self.assertFalse(marker.exists(), "formatting ran before version rejection")
+
+    def test_make_toolchain_uses_explicit_go_override(self):
+        with tempfile.TemporaryDirectory() as directory:
+            selected = Path(directory) / "selected-go"
+            version = "go" + (ROOT / ".go-version").read_text().strip()
+            selected.write_text(f'#!/bin/sh\n[ "$*" = "env GOVERSION" ] || exit 99\necho {version}\n')
+            selected.chmod(0o755)
+            result = subprocess.run(
+                ["make", "check-toolchain", f"GO={selected}"], cwd=ROOT,
+                capture_output=True, text=True, timeout=5,
+                env=dict(os.environ, MAKEFLAGS="", MFLAGS=""),
+            )
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertIn(f"Go toolchain verified: {version}", result.stdout)

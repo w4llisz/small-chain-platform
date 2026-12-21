@@ -1607,3 +1607,33 @@ file content again.
   or background diagnostic logging. Existing handler/queue tests separately
   cover business isolation. New-commit integration/package CI remains distinct
   from the previous main's successful result. No tag or release was created.
+
+## 2026-12-21 — M5.45 local candidate toolchain gate
+
+- Fresh main 32cf5cf8956057e661ee70774be99d81c3b51dc1 passed all eleven
+  jobs of [CI 50612151908](https://github.com/w4llisz/small-chain-platform/actions/runs/50612151908).
+  Read README, roadmap, architecture, release checklist and recent commits;
+  no open PR or applicable AGENTS.md was found. The previous dependency updates
+  are integrated. This is not a new vulnerability scan or artifact review.
+- Candidate review found make verify omitted the actual Go version check used
+  by CI. It now gates a recursive invocation of the remaining checks, so even
+  make -j cannot start them before version acceptance. The existing script
+  accepts an optional executable, matching Make's GO override.
+- Two process regressions fail against the old Makefile: check-toolchain is
+  absent and a wrong selected Go starts formatting/Go commands instead of
+  reporting version mismatch. The probe excludes test-scripts to prevent
+  recursive self-invocation if the gate regresses. All five focused toolchain
+  tests passed after the fix.
+- Go 1.27.5 was selected and accepted by the new gate. Initial timeout 60
+  make verify passed formatting, vet, all race tests and 87 Python tests, then
+  timed out during cold binary compilation (124). This partial run was not
+  recorded as a complete verify success.
+- A second timeout 60 make verify passed completely: the actual-toolchain gate,
+  formatting, vet, all race tests, 87 Python tests, six builds and real-process
+  smoke. git diff --check passed.
+- Remaining release gates: independently download and verify the intended
+  candidate's attestation/summary ZIPs, and retain the final review outside its
+  source tree. These were not performed here. This change advances main, so
+  its own CI must pass; the previous SHA's success cannot authorize a release.
+  No tag or release was created. Local live PostgreSQL, Chromium, Docker and
+  Collector checks were not run.
