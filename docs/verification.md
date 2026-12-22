@@ -1637,3 +1637,35 @@ file content again.
   its own CI must pass; the previous SHA's success cannot authorize a release.
   No tag or release was created. Local live PostgreSQL, Chromium, Docker and
   Collector checks were not run.
+
+## 2026-12-22 — M5.46 attestation ZIP file-type contract
+
+- Fresh main 5502f58fea3e7d9e3d2a82f928432019058b277f passed all eleven
+  jobs of [CI 50777993793](https://github.com/w4llisz/small-chain-platform/actions/runs/50777993793).
+  No open PR or applicable AGENTS.md was found. README, roadmap, architecture
+  and recent commits were reviewed.
+- Independently downloaded original candidate ZIP artifact 17427747311 and
+  summary ZIP artifact 17428565448 through the w4llisz GitHub connection.
+  Both offline verifiers passed repository/SHA/run binding and canonical
+  schema checks against metadata fetched separately from GitHub. ZIP SHA-256:
+  candidate e8a276c9eea96496ec69d36501dc5451ec5963eeb0d29d10628e75c936b39d9d;
+  summary 77c2a5fde66ba1db89f9eddb82784c68059075c74adfe5accfe3dc8eb663d978.
+  The rendered review remained outside the source tree. The four indexed
+  payloads were not independently downloaded or rerun in this review.
+- Review found the attestation verifier accepted FIFO, socket, character-device,
+  block-device and directory Unix modes with an ordinary attestation.json name.
+  All five negative subcases failed against the original code with valid JSON
+  and a matching ZIP digest. Explicit type validation now rejects them; all
+  nine focused tests pass, including ordinary files and omitted type bits.
+  The real candidate ZIP also passes the updated verifier. No extraction exploit
+  or cryptographic weakness is claimed: this fixes a documented format contract.
+- This increment changes main, so the historical artifact review is not a
+  release approval for the new commit. No tag or release was created. No local
+  live PostgreSQL, Chromium, Docker or Collector run was performed; application
+  runtime, database schema and frontend code are unchanged.
+- Go 1.27.5: first timeout 60 make verify passed the toolchain/format/vet
+  stages but reached the deadline during cold race-test compilation after
+  dependency downloads (exit 124). A second bounded make verify passed fully:
+  formatting, vet, all race tests, 89 Python tests, six static builds and the
+  real-process memory smoke. git diff --check passed. The new commit's CI
+  remains separate from the historical eleven-job success above.

@@ -896,8 +896,11 @@ independently reviewed.
 Artifact consumption is a separate trust boundary from artifact generation.
 The offline verifier first hashes the original ZIP against GitHub's recorded
 digest, then requires one bounded regular `attestation.json` entry, rejects
-encryption, symlinks and extra files, and enforces deterministic JSON. Strict
-schema checks bind repository, main ref, candidate SHA, workflow run, required
+encryption, symlinks and extra files, and enforces deterministic JSON.
+Unix type checks also reject FIFO, socket, device and directory entries even
+when their name has no trailing slash. Omitted Unix type bits remain supported
+for portable ZIP producers; an explicitly declared type must be a regular file.
+Strict schema checks bind repository, main ref, candidate SHA, workflow run, required
 jobs and clean-source claims to reviewer-supplied expectations.
 
 The first reviewed artifact is preserved as raw JSON with its GitHub artifact

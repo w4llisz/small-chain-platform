@@ -73,6 +73,10 @@ def read_artifact(archive: Path, expected_digest: str) -> tuple[dict[str, object
                 raise ReviewError("attestation.json must be a regular unencrypted file")
             if stat.S_ISLNK(entry.external_attr >> 16):
                 raise ReviewError("attestation.json must not be a symbolic link")
+            # ZIP producers may omit Unix type bits; explicitly declared types
+            # must be regular files, just like the summary artifact contract.
+            if stat.S_IFMT(entry.external_attr >> 16) not in (0, stat.S_IFREG):
+                raise ReviewError("attestation.json must be a regular unencrypted file")
             if entry.file_size > MAX_ATTESTATION_BYTES:
                 raise ReviewError("attestation.json exceeds the 16 KiB review limit")
             raw = bundle.read(entry)

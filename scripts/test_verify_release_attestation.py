@@ -58,12 +58,18 @@ class VerifyReleaseAttestationTest(unittest.TestCase):
         *,
         extra_entry: bool = False,
         symlink: bool = False,
+        mode: int | None = None,
     ) -> tuple[Path, str, tempfile.TemporaryDirectory]:
         temporary = tempfile.TemporaryDirectory()
         archive = Path(temporary.name) / "candidate.zip"
         raw = json.dumps(payload or valid_payload(), indent=2, sort_keys=True) + "\n"
         with zipfile.ZipFile(archive, "w", compression=zipfile.ZIP_DEFLATED) as bundle:
-            if symlink:
+            if mode is not None:
+                entry = zipfile.ZipInfo("attestation.json")
+                entry.create_system = 3
+                entry.external_attr = mode << 16
+                bundle.writestr(entry, raw)
+            elif symlink:
                 entry = zipfile.ZipInfo("attestation.json")
                 entry.create_system = 3
                 entry.external_attr = (stat.S_IFLNK | 0o777) << 16
@@ -113,6 +119,24 @@ class VerifyReleaseAttestationTest(unittest.TestCase):
         self.addCleanup(temporary.cleanup)
         with self.assertRaisesRegex(ReviewError, "symbolic link"):
             read_artifact(archive, digest)
+
+    def test_special_file_modes_are_rejected_with_valid_content_and_digest(self):
+        for file_type in (stat.S_IFIFO, stat.S_IFSOCK, stat.S_IFCHR, stat.S_IFBLK, stat.S_IFDIR):
+            with self.subTest(file_type=file_type):
+                archive, digest, temporary = self.make_archive(mode=file_type | 0o600)
+                self.addCleanup(temporary.cleanup)
+                with self.assertRaisesRegex(ReviewError, "regular unencrypted file"):
+                    read_artifact(archive, digest)
+
+    def test_regular_and_unspecified_file_modes_are_supported(self):
+        for mode in (stat.S_IFREG | 0o600, 0o600):
+            with self.subTest(mode=mode):
+                archive, digest, temporary = self.make_archive(mode=mode)
+                self.addCleanup(temporary.cleanup)
+                data, observed = read_artifact(archive, digest)
+                verify_binding(data, expected_repository=REPOSITORY,
+                               expected_sha=SHA, expected_run_id=RUN_ID)
+                self.assertEqual(f"sha256:{observed}", digest)
 
     def test_wrong_commit_binding_is_rejected(self):
         archive, digest, temporary = self.make_archive()
