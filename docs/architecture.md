@@ -901,7 +901,10 @@ Unix type checks also reject FIFO, socket, device and directory entries even
 when their name has no trailing slash. Omitted Unix type bits remain supported
 for portable ZIP producers; an explicitly declared type must be a regular file.
 Strict schema checks bind repository, main ref, candidate SHA, workflow run, required
-jobs and clean-source claims to reviewer-supplied expectations.
+jobs and clean-source claims to reviewer-supplied expectations. Both offline
+verifiers require an actual integer run ID before comparing identity fields;
+Python numeric equality alone would also accept an equal floating-point value.
+Reviewer-supplied run IDs must be positive integers, excluding booleans.
 
 The first reviewed artifact is preserved as raw JSON with its GitHub artifact
 ID, ZIP digest, source run and explicit limitations. This provides durable

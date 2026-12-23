@@ -1669,3 +1669,31 @@ file content again.
   formatting, vet, all race tests, 89 Python tests, six static builds and the
   real-process memory smoke. git diff --check passed. The new commit's CI
   remains separate from the historical eleven-job success above.
+
+## 2026-12-23 — M5.47 candidate run-ID schema
+
+- Fresh main 58bd1d54a4a8de4478e6bcceb84230c1ae74ca1d passed all eleven
+  jobs of [CI 51037924395](https://github.com/w4llisz/small-chain-platform/actions/runs/51037924395).
+  README, roadmap, architecture and recent commits were read; there were no
+  open PRs or applicable AGENTS.md files.
+- Canonical ZIP fixtures with valid digests reproduced floating-point run IDs
+  passing both offline verifiers. Python considers an integer and its exact
+  floating-point equivalent equal, including inside dictionaries. Explicit
+  integer checks now precede identity comparisons. These checks also exclude
+  booleans; reviewer inputs reject nonintegers and nonpositive integers with
+  the verifier's own error instead of leaking a TypeError.
+- Four new tests exercise both verifier paths and reviewer inputs. The focused
+  suite failed before the fix (six failures and four errors) and passed all
+  30 tests afterward, including preserved historical artifact checks. This
+  fixes schema conformance; it does not claim acceptance of another run's ID
+  or a cryptographic weakness.
+- Full downloaded-package review remains pending. No new artifact download,
+  local live PostgreSQL, Chromium, Docker or Collector check was performed.
+  There is no database/frontend/runtime change and no tag or release.
+- Go 1.27.5: first bounded make verify timed out during cold race-test
+  compilation after dependency downloads (exit 124). The second passed the
+  toolchain, formatting, vet, all race tests and 93 Python tests, then timed
+  out during static compilation (124). A separate timeout 60 make smoke passed
+  all six static builds and real-process smoke. Together these complete the
+  make verify checks; neither timed-out invocation is claimed as a full pass.
+  git diff --check passed. The new commit still requires its own CI result.

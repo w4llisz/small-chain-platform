@@ -93,6 +93,29 @@ class VerifyReleaseAttestationTest(unittest.TestCase):
         )
         self.assertEqual(f"sha256:{observed}", digest)
 
+    def test_run_id_requires_integer_type(self):
+        for value in (float(RUN_ID), str(RUN_ID), True, None):
+            with self.subTest(value=value):
+                data = valid_payload()
+                data["workflow"]["run_id"] = value
+                archive, digest, temporary = self.make_archive(data)
+                self.addCleanup(temporary.cleanup)
+                data, _ = read_artifact(archive, digest)
+                with self.assertRaisesRegex(ReviewError, "run ID must be an integer"):
+                    verify_binding(
+                        data, expected_repository=REPOSITORY, expected_sha=SHA,
+                        expected_run_id=RUN_ID,
+                    )
+
+    def test_expected_run_id_requires_positive_integer(self):
+        for value in (float(RUN_ID), str(RUN_ID), True, None, 0, -1):
+            with self.subTest(value=value):
+                with self.assertRaisesRegex(ReviewError, "expected run ID"):
+                    verify_binding(
+                        valid_payload(), expected_repository=REPOSITORY, expected_sha=SHA,
+                        expected_run_id=value,
+                    )
+
     def test_digest_substitution_is_rejected(self):
         archive, _digest, temporary = self.make_archive()
         self.addCleanup(temporary.cleanup)

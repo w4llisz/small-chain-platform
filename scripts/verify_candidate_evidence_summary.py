@@ -123,8 +123,8 @@ def validate_expected_inputs(repository: str, sha: str, run_id: int, version: st
         raise SummaryReviewError("expected repository must use owner/name form")
     if not SHA_PATTERN.fullmatch(sha):
         raise SummaryReviewError("expected SHA must be 40 lowercase hexadecimal characters")
-    if run_id <= 0:
-        raise SummaryReviewError("expected run ID must be positive")
+    if type(run_id) is not int or run_id <= 0:
+        raise SummaryReviewError("expected run ID must be a positive integer")
     if not VERSION_PATTERN.fullmatch(version):
         raise SummaryReviewError("expected version must use vMAJOR.MINOR.PATCH form")
 
@@ -168,6 +168,8 @@ def verify_binding(
         "sha": expected_sha,
         "version": expected_version,
     }
+    if type(candidate["run_id"]) is not int:
+        raise SummaryReviewError("candidate run ID must be an integer")
     if candidate != expected_candidate:
         raise SummaryReviewError("candidate does not match the expected repository, SHA, run and version")
 

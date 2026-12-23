@@ -110,8 +110,8 @@ def verify_binding(
         raise ReviewError("expected repository must use owner/name form")
     if not SHA_PATTERN.fullmatch(expected_sha):
         raise ReviewError("expected SHA must be 40 lowercase hexadecimal characters")
-    if expected_run_id <= 0:
-        raise ReviewError("expected run ID must be positive")
+    if type(expected_run_id) is not int or expected_run_id <= 0:
+        raise ReviewError("expected run ID must be a positive integer")
 
     root = require_keys(data, {"schema_version", "candidate", "source", "workflow"}, "root")
     if type(root["schema_version"]) is not int or root["schema_version"] != 1:
@@ -154,6 +154,8 @@ def verify_binding(
     expected_run_url = (
         f"https://github.com/{expected_repository}/actions/runs/{expected_run_id}"
     )
+    if type(workflow["run_id"]) is not int:
+        raise ReviewError("workflow run ID must be an integer")
     if workflow != {
         "name": "CI",
         "required_jobs": list(REQUIRED_JOBS),

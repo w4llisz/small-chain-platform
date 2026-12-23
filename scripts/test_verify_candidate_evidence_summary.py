@@ -119,6 +119,28 @@ class CandidateEvidenceSummaryReviewTest(unittest.TestCase):
         self.verify(document)
         self.assertEqual(f"sha256:{observed}", expected_digest)
 
+    def test_run_id_requires_integer_type(self):
+        for value in (float(RUN_ID), str(RUN_ID), True, None):
+            with self.subTest(value=value):
+                data = valid_summary()
+                data["candidate"]["run_id"] = value
+                digest = self.write_archive(data)
+                data, _ = read_artifact(self.archive, digest)
+                with self.assertRaisesRegex(SummaryReviewError, "run ID must be an integer"):
+                    verify_binding(
+                        data, expected_repository=REPOSITORY, expected_sha=SHA,
+                        expected_run_id=RUN_ID, expected_version=VERSION,
+                    )
+
+    def test_expected_run_id_requires_positive_integer(self):
+        for value in (float(RUN_ID), str(RUN_ID), True, None, 0, -1):
+            with self.subTest(value=value):
+                with self.assertRaisesRegex(SummaryReviewError, "expected run ID"):
+                    verify_binding(
+                        valid_summary(), expected_repository=REPOSITORY, expected_sha=SHA,
+                        expected_run_id=value, expected_version=VERSION,
+                    )
+
     def test_rejects_archive_digest_substitution(self):
         self.write_archive()
         with self.assertRaisesRegex(SummaryReviewError, "artifact digest mismatch"):
