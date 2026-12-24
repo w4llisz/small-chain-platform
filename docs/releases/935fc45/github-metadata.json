@@ -1,0 +1,172 @@
+{
+  "artifacts": [
+    {
+      "digest": "sha256:b843a8bde2768cd93b16692740c35b8c20ec0d0f416cdb9be1ffb798921eecae",
+      "expired": false,
+      "expires_at": "2027-01-22T11:04:27Z",
+      "id": 17656025506,
+      "name": "candidate-evidence-summary-935fc45a166d8b317b48a30fc627b57175d929c0",
+      "size_in_bytes": 1025,
+      "workflow_run": {
+        "head_branch": "main",
+        "head_repository_id": 1398255375,
+        "head_sha": "935fc45a166d8b317b48a30fc627b57175d929c0",
+        "id": 51315024191,
+        "repository_id": 1398255375
+      }
+    },
+    {
+      "digest": "sha256:a3879d6f552df497c8f2806fc90cc115eaf21dfc978b83f3c07b24411623321d",
+      "expired": false,
+      "expires_at": "2027-01-22T11:02:12Z",
+      "id": 17654958909,
+      "name": "candidate-935fc45a166d8b317b48a30fc627b57175d929c0",
+      "size_in_bytes": 507,
+      "workflow_run": {
+        "head_branch": "main",
+        "head_repository_id": 1398255375,
+        "head_sha": "935fc45a166d8b317b48a30fc627b57175d929c0",
+        "id": 51315024191,
+        "repository_id": 1398255375
+      }
+    },
+    {
+      "digest": "sha256:a15e27f8307763daff2ad37c94911e3c3973664428988e7ca001ec71b9a21ffb",
+      "expired": false,
+      "expires_at": "2027-01-22T11:04:09Z",
+      "id": 17654819965,
+      "name": "packaged-postgres-smoke-935fc45a166d8b317b48a30fc627b57175d929c0",
+      "size_in_bytes": 659,
+      "workflow_run": {
+        "head_branch": "main",
+        "head_repository_id": 1398255375,
+        "head_sha": "935fc45a166d8b317b48a30fc627b57175d929c0",
+        "id": 51315024191,
+        "repository_id": 1398255375
+      }
+    },
+    {
+      "digest": "sha256:389180c18872b8877341977aa10176b4cd40d3fceccd402403e316021d45b42c",
+      "expired": false,
+      "expires_at": "2027-01-22T11:03:35Z",
+      "id": 17654348808,
+      "name": "packaged-smoke-935fc45a166d8b317b48a30fc627b57175d929c0",
+      "size_in_bytes": 512,
+      "workflow_run": {
+        "head_branch": "main",
+        "head_repository_id": 1398255375,
+        "head_sha": "935fc45a166d8b317b48a30fc627b57175d929c0",
+        "id": 51315024191,
+        "repository_id": 1398255375
+      }
+    },
+    {
+      "digest": "sha256:c12d8f686a06a43adbd0529b0df8f9867c399f9d59d0d84094e98d4094ae7a7c",
+      "expired": false,
+      "expires_at": "2027-01-22T11:03:18Z",
+      "id": 17653854606,
+      "name": "release-bundle-935fc45a166d8b317b48a30fc627b57175d929c0",
+      "size_in_bytes": 40437497,
+      "workflow_run": {
+        "head_branch": "main",
+        "head_repository_id": 1398255375,
+        "head_sha": "935fc45a166d8b317b48a30fc627b57175d929c0",
+        "id": 51315024191,
+        "repository_id": 1398255375
+      }
+    }
+  ],
+  "jobs": [
+    {
+      "conclusion": "success",
+      "html_url": "https://github.com/w4llisz/small-chain-platform/actions/runs/51315024191/job/158523651298",
+      "id": 158523651298,
+      "name": "web",
+      "run_id": 51315024191,
+      "status": "completed"
+    },
+    {
+      "conclusion": "success",
+      "html_url": "https://github.com/w4llisz/small-chain-platform/actions/runs/51315024191/job/158523651872",
+      "id": 158523651872,
+      "name": "incident",
+      "run_id": 51315024191,
+      "status": "completed"
+    },
+    {
+      "conclusion": "success",
+      "html_url": "https://github.com/w4llisz/small-chain-platform/actions/runs/51315024191/job/158523651968",
+      "id": 158523651968,
+      "name": "postgres",
+      "run_id": 51315024191,
+      "status": "completed"
+    },
+    {
+      "conclusion": "success",
+      "html_url": "https://github.com/w4llisz/small-chain-platform/actions/runs/51315024191/job/158523652002",
+      "id": 158523652002,
+      "name": "verify",
+      "run_id": 51315024191,
+      "status": "completed"
+    },
+    {
+      "conclusion": "success",
+      "html_url": "https://github.com/w4llisz/small-chain-platform/actions/runs/51315024191/job/158523652296",
+      "id": 158523652296,
+      "name": "e2e",
+      "run_id": 51315024191,
+      "status": "completed"
+    },
+    {
+      "conclusion": "success",
+      "html_url": "https://github.com/w4llisz/small-chain-platform/actions/runs/51315024191/job/158523652409",
+      "id": 158523652409,
+      "name": "measurement",
+      "run_id": 51315024191,
+      "status": "completed"
+    },
+    {
+      "conclusion": "success",
+      "html_url": "https://github.com/w4llisz/small-chain-platform/actions/runs/51315024191/job/158526683622",
+      "id": 158526683622,
+      "name": "candidate-attestation",
+      "run_id": 51315024191,
+      "status": "completed"
+    },
+    {
+      "conclusion": "success",
+      "html_url": "https://github.com/w4llisz/small-chain-platform/actions/runs/51315024191/job/158526866046",
+      "id": 158526866046,
+      "name": "release-bundle",
+      "run_id": 51315024191,
+      "status": "completed"
+    },
+    {
+      "conclusion": "success",
+      "html_url": "https://github.com/w4llisz/small-chain-platform/actions/runs/51315024191/job/158527619383",
+      "id": 158527619383,
+      "name": "packaged-smoke",
+      "run_id": 51315024191,
+      "status": "completed"
+    },
+    {
+      "conclusion": "success",
+      "html_url": "https://github.com/w4llisz/small-chain-platform/actions/runs/51315024191/job/158527764061",
+      "id": 158527764061,
+      "name": "packaged-postgres-smoke",
+      "run_id": 51315024191,
+      "status": "completed"
+    },
+    {
+      "conclusion": "success",
+      "html_url": "https://github.com/w4llisz/small-chain-platform/actions/runs/51315024191/job/158528149222",
+      "id": 158528149222,
+      "name": "candidate-evidence-summary",
+      "run_id": 51315024191,
+      "status": "completed"
+    }
+  ],
+  "review_date": "2026-12-24",
+  "source_run": 51315024191,
+  "source_sha": "935fc45a166d8b317b48a30fc627b57175d929c0"
+}

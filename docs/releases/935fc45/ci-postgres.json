@@ -1,0 +1,34 @@
+{
+  "archive_sha256": "70b53fd6cd5f81e3b41210eb7d523f258942fad7e861c11ca05d5ce4584977d7",
+  "checks": {
+    "all_packaged_binaries_exercised": true,
+    "durable_result_survived_restart": true,
+    "graceful_process_shutdown": true,
+    "idempotent_migration": true,
+    "source_free_runtime": true,
+    "toolchain_free_runtime_path": true
+  },
+  "commit": "935fc45a166d8b317b48a30fc627b57175d929c0",
+  "repository": "w4llisz/small-chain-platform",
+  "result": {
+    "after_restart": {
+      "attempts": 1,
+      "job_id": "85b5f5421d3a868a7e1cc36a60bb9415",
+      "result": "d244a571b7f1ae4aaf31b9d9e2c5b6ebe5dc45cbd0d79a11aade05cc052460aa"
+    },
+    "before_restart": {
+      "attempts": 2,
+      "job_id": "1059beab5c5aa4c774154b953380428a",
+      "result": "921d52cd61740ddc3fe6103295b67f79b69dfc5a928a06f5054f52a4421935bb"
+    },
+    "graceful_exit_codes": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "migration_runs": 2
+  },
+  "schema_version": 1,
+  "version": "v0.1.0"
+}

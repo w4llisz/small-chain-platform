@@ -1,0 +1,28 @@
+{
+  "candidate": {
+    "commit_url": "https://github.com/w4llisz/small-chain-platform/commit/935fc45a166d8b317b48a30fc627b57175d929c0",
+    "ref": "refs/heads/main",
+    "repository": "w4llisz/small-chain-platform",
+    "sha": "935fc45a166d8b317b48a30fc627b57175d929c0"
+  },
+  "schema_version": 1,
+  "source": {
+    "clean_checkout": true,
+    "forbidden_tracked_paths": [],
+    "tracked_file_count": 196
+  },
+  "workflow": {
+    "name": "CI",
+    "required_jobs": [
+      "e2e",
+      "incident",
+      "measurement",
+      "postgres",
+      "verify",
+      "web"
+    ],
+    "required_jobs_conclusion": "success",
+    "run_id": 51315024191,
+    "run_url": "https://github.com/w4llisz/small-chain-platform/actions/runs/51315024191"
+  }
+}

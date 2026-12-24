@@ -1,0 +1,20 @@
+{
+  "archive_sha256": "70b53fd6cd5f81e3b41210eb7d523f258942fad7e861c11ca05d5ce4584977d7",
+  "checks": {
+    "checksum_job": true,
+    "graceful_sigterm": true,
+    "packaged_healthcheck": true,
+    "source_free_runtime": true,
+    "toolchain_free_runtime_path": true
+  },
+  "commit": "935fc45a166d8b317b48a30fc627b57175d929c0",
+  "job": {
+    "attempts": 2,
+    "job_id": "f83898731ce86d39b03811bec02942f1",
+    "result": "37f0144e8bedd0b03c41cf296291e5bb05c8b1cf41bda267da9dba042062838d",
+    "service_exit_code": 0
+  },
+  "repository": "w4llisz/small-chain-platform",
+  "schema_version": 1,
+  "version": "v0.1.0"
+}

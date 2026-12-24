@@ -1697,3 +1697,28 @@ file content again.
   all six static builds and real-process smoke. Together these complete the
   make verify checks; neither timed-out invocation is claimed as a full pass.
   git diff --check passed. The new commit still requires its own CI result.
+
+## 2026-12-24 — M5.48 independent downloaded-package closure
+
+- Fresh main 935fc45a166d8b317b48a30fc627b57175d929c0 passed all eleven
+  jobs of CI 51315024191; no open PR or applicable AGENTS.md was found.
+  README, roadmap, architecture and recent commits were reviewed.
+- The [package audit](releases/935fc45/README.md) closes the earlier gap:
+  all five original ZIPs were independently downloaded and matched GitHub's
+  sizes/digests. Both offline reviews and complete release-bundle inspection
+  passed. Regenerating the summary from the four downloaded payloads and
+  GitHub metadata was byte-identical to the CI summary.
+- The downloaded API/healthcheck then passed a local packaged-runtime smoke:
+  checksum completed in two attempts and SIGTERM exited zero without source
+  or a Go toolchain on the child PATH. CI PostgreSQL restart evidence was
+  validated and preserved separately; no local database execution is claimed.
+- Retained payload hashes, candidate bindings, job/artifact metadata, runtime
+  outcomes and byte-identical report rendering were rechecked after copying.
+  Binaries and original ZIPs are not tracked. Historical evidence applies only
+  to 935fc45; this documentation commit does not authorize a tag or release.
+- Go 1.27.5 timeout 60 make verify passed the toolchain gate, formatting, vet,
+  all race tests and 93 Python tests, then timed out during cold static build
+  (exit 124). A separate timeout 60 make smoke passed six static builds and
+  source-built real-process smoke, completing the remaining checks. The
+  timed-out invocation is not claimed as a complete pass. git diff --check
+  passed. No local Chromium, PostgreSQL, Docker or Collector check was run.

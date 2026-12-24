@@ -1,0 +1,66 @@
+{
+  "artifacts": [
+    {
+      "github_digest": "sha256:a3879d6f552df497c8f2806fc90cc115eaf21dfc978b83f3c07b24411623321d",
+      "id": 17654958909,
+      "name": "candidate-935fc45a166d8b317b48a30fc627b57175d929c0",
+      "payload_sha256": "a19366d9d48840e6dce8b22d69a64f0a76c13b62605b36feb00c61e3d65a32fa",
+      "size_bytes": 507,
+      "url": "https://github.com/w4llisz/small-chain-platform/actions/runs/51315024191/artifacts/17654958909"
+    },
+    {
+      "github_digest": "sha256:c12d8f686a06a43adbd0529b0df8f9867c399f9d59d0d84094e98d4094ae7a7c",
+      "id": 17653854606,
+      "name": "release-bundle-935fc45a166d8b317b48a30fc627b57175d929c0",
+      "payload_sha256": "70b53fd6cd5f81e3b41210eb7d523f258942fad7e861c11ca05d5ce4584977d7",
+      "size_bytes": 40437497,
+      "url": "https://github.com/w4llisz/small-chain-platform/actions/runs/51315024191/artifacts/17653854606"
+    },
+    {
+      "github_digest": "sha256:389180c18872b8877341977aa10176b4cd40d3fceccd402403e316021d45b42c",
+      "id": 17654348808,
+      "name": "packaged-smoke-935fc45a166d8b317b48a30fc627b57175d929c0",
+      "payload_sha256": "aeb1278dc339c8ab842d21c88b91b54a91a65f66128b6a4fd37ee9db1b262e1f",
+      "size_bytes": 512,
+      "url": "https://github.com/w4llisz/small-chain-platform/actions/runs/51315024191/artifacts/17654348808"
+    },
+    {
+      "github_digest": "sha256:a15e27f8307763daff2ad37c94911e3c3973664428988e7ca001ec71b9a21ffb",
+      "id": 17654819965,
+      "name": "packaged-postgres-smoke-935fc45a166d8b317b48a30fc627b57175d929c0",
+      "payload_sha256": "e5190ce3503271328d4ab548c1353be5391a213cd1882fca2a46eb1e81a4ec8a",
+      "size_bytes": 659,
+      "url": "https://github.com/w4llisz/small-chain-platform/actions/runs/51315024191/artifacts/17654819965"
+    }
+  ],
+  "candidate": {
+    "commit_url": "https://github.com/w4llisz/small-chain-platform/commit/935fc45a166d8b317b48a30fc627b57175d929c0",
+    "repository": "w4llisz/small-chain-platform",
+    "run_id": 51315024191,
+    "run_url": "https://github.com/w4llisz/small-chain-platform/actions/runs/51315024191",
+    "sha": "935fc45a166d8b317b48a30fc627b57175d929c0",
+    "version": "v0.1.0"
+  },
+  "checks": {
+    "archive_digest_consensus": true,
+    "artifact_identity_binding": true,
+    "attestation_binding": true,
+    "packaged_postgres_restart_evidence": true,
+    "packaged_runtime_evidence": true,
+    "required_jobs_successful": true
+  },
+  "release_archive_sha256": "70b53fd6cd5f81e3b41210eb7d523f258942fad7e861c11ca05d5ce4584977d7",
+  "required_jobs": [
+    "candidate-attestation",
+    "e2e",
+    "incident",
+    "measurement",
+    "packaged-postgres-smoke",
+    "packaged-smoke",
+    "postgres",
+    "release-bundle",
+    "verify",
+    "web"
+  ],
+  "schema_version": 1
+}
