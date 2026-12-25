@@ -1722,3 +1722,32 @@ file content again.
   source-built real-process smoke, completing the remaining checks. The
   timed-out invocation is not claimed as a complete pass. git diff --check
   passed. No local Chromium, PostgreSQL, Docker or Collector check was run.
+
+## 2026-12-25 — release command deadlines and process cleanup
+
+- Fresh main 6e375ea496ca0919aa99b11732dcd6ea69977c1e passed all eleven
+  jobs of [CI 51562528231](https://github.com/w4llisz/small-chain-platform/actions/runs/51562528231).
+  README, roadmap, architecture, recent commits and open PRs were reviewed;
+  there were no open PRs or applicable AGENTS.md files.
+- Inspection found that release-bundle Git/Go subprocesses had no execution
+  deadline. The helper now fails after 60 seconds per command. On POSIX it
+  kills the isolated process group, drains pipes and reaps the direct child.
+  The deadline is not a timeout for the complete multi-command operation;
+  non-POSIX descendant cleanup is not claimed.
+- Four real-process regressions cover working directory/environment/output,
+  nonzero-exit diagnostics, direct-child timeout/reaping followed by a successful
+  command, and an exited parent whose descendant still holds the output pipes.
+  All 14 release-bundle tests passed. Disabling group termination in memory
+  made the inherited-pipe test fail by waiting for its finite five-second child;
+  the mutation was not written to the repository.
+- Go 1.27.5 `timeout 60 make verify` passed the toolchain and formatting gates,
+  then timed out during the cold dependency/vet stage (exit 124). Separate
+  `timeout 60 make vet test test-scripts` passed vet, all Go race tests and
+  all 97 Python tests. `timeout 60 make smoke` passed six static builds and the
+  real-process smoke. These complete the equivalent checks; the original
+  timed-out invocation is not claimed as a full pass.
+- The changed helper also inspected real embedded Go metadata for all four
+  locally built release executables, matching their expected package paths
+  and Go 1.27.5. `git diff --check` passed. Local PostgreSQL, Chromium and full
+  release-archive construction were not rerun; CI owns the packaged gates.
+  No database schema, frontend or application runtime behavior changed.

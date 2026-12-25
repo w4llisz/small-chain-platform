@@ -11,6 +11,7 @@ import json
 import os
 import re
 import shutil
+import signal
 import subprocess
 import tarfile
 import tempfile
@@ -96,20 +97,41 @@ def required_toolchain() -> str:
     return f"go{version}"
 
 
-def run(command: list[str], *, env: dict[str, str] | None = None) -> str:
-    process = subprocess.run(
+def run(
+    command: list[str],
+    *,
+    env: dict[str, str] | None = None,
+    timeout_seconds: float = 60,
+) -> str:
+    process = subprocess.Popen(
         command,
         cwd=ROOT,
         env=env,
-        check=False,
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
         text=True,
+        start_new_session=os.name == "posix",
     )
+    try:
+        stdout, stderr = process.communicate(timeout=timeout_seconds)
+    except subprocess.TimeoutExpired as exc:
+        # Go can spawn compilers that inherit the pipes. Killing only Go can
+        # leave communicate waiting for those children to close their copies.
+        if os.name == "posix":
+            try:
+                os.killpg(process.pid, signal.SIGKILL)
+            except ProcessLookupError:
+                pass
+        else:
+            process.kill()
+        process.communicate()
+        raise BundleError(
+            f"command timed out after {timeout_seconds:g}s ({' '.join(command)})"
+        ) from exc
     if process.returncode != 0:
-        detail = process.stderr.strip() or process.stdout.strip()
+        detail = stderr.strip() or stdout.strip()
         raise BundleError(f"command failed ({' '.join(command)}): {detail}")
-    return process.stdout.strip()
+    return stdout.strip()
 
 
 def verify_source(sha: str) -> None:

@@ -1,6 +1,10 @@
 import io
+import os
+import subprocess
+import sys
 import tarfile
 import tempfile
+import time
 import unittest
 from pathlib import Path
 
@@ -12,6 +16,7 @@ from scripts.release_bundle import (
     canonical_json,
     expected_root,
     metadata,
+    run,
     verify_bundle,
     write_deterministic_archive,
     write_manifest,
@@ -23,6 +28,52 @@ SHA = "a" * 40
 VERSION = "v0.1.0"
 ROOT = Path(__file__).resolve().parents[1]
 TOOLCHAIN = "go" + (ROOT / ".go-version").read_text(encoding="utf-8").strip()
+
+
+class ReleaseCommandTest(unittest.TestCase):
+    def test_success_preserves_working_directory_environment_and_output(self):
+        environment = os.environ.copy()
+        environment["RELEASE_TEST_VALUE"] = "candidate"
+        output = run(
+            [sys.executable, "-c", "import os; print(os.getcwd()); "
+             "print(os.environ['RELEASE_TEST_VALUE'])"],
+            env=environment,
+        )
+        self.assertEqual(output, f"{ROOT}\ncandidate")
+
+    def test_failure_keeps_stderr_and_stdout_fallback(self):
+        for stream in ("stdout", "stderr"):
+            with self.subTest(stream=stream):
+                with self.assertRaisesRegex(BundleError, "command failed") as caught:
+                    run([sys.executable, "-c", "import sys; "
+                         f"print('diagnostic', file=sys.{stream}); sys.exit(7)"])
+                self.assertTrue(str(caught.exception).endswith("): diagnostic"))
+
+    @unittest.skipUnless(os.name == "posix", "POSIX process cleanup")
+    def test_timeout_reaps_direct_child_and_allows_next_command(self):
+        with self.assertRaisesRegex(BundleError, "command timed out after 1s") as caught:
+            run([sys.executable, "-c", "import os,time; "
+                 "print(os.getpid(), flush=True); time.sleep(5)"], timeout_seconds=1)
+        cause = caught.exception.__cause__
+        self.assertIsInstance(cause, subprocess.TimeoutExpired)
+        pid = int(cause.output.strip())
+        with self.assertRaises(ProcessLookupError):
+            os.kill(pid, 0)
+        self.assertEqual(run([sys.executable, "-c", "print('recovered')"]), "recovered")
+
+    @unittest.skipUnless(os.name == "posix", "POSIX process group cleanup")
+    def test_timeout_closes_pipes_inherited_by_descendant(self):
+        # The direct child exits successfully; only its descendant holds the
+        # pipes open. Its finite sleep also bounds a broken implementation.
+        command = [sys.executable, "-c", "import subprocess,sys; "
+                   "subprocess.Popen([sys.executable, '-c', "
+                   "'import time; print(\"descendant ready\", flush=True); time.sleep(5)'])"]
+        started = time.monotonic()
+        with self.assertRaisesRegex(BundleError, "command timed out after 1s") as caught:
+            run(command, timeout_seconds=1)
+        self.assertIn(b"descendant ready", caught.exception.__cause__.output)
+        self.assertLess(time.monotonic() - started, 4,
+                        "waited for the descendant instead of killing the process group")
 
 
 def valid_inspector(path: Path) -> dict[str, object]:
