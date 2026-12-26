@@ -932,10 +932,13 @@ Each Git/Go command used by the bundle builder and metadata inspector has a
 60-second execution deadline. A timeout fails the bundle operation with the
 command and budget in the diagnostic; it never counts as verification success.
 On POSIX hosts each command starts a new session and timeout cleanup kills its
-process group before draining pipes and reaping the direct child. This also
+process group before reaping the direct child and closing pipe handles. This also
 handles a compiler descendant holding inherited stdout/stderr after its parent
 exits. The non-POSIX fallback kills only the direct child; descendant cleanup is
-verified on POSIX, including the Linux CI target. These are per-command budgets,
+verified on POSIX, including the Linux CI target. Communication failures and
+KeyboardInterrupt use the same cleanup, then re-raise the original exception;
+only timeouts become BundleError. Incomplete output is discarded without a
+second decode, so malformed output cannot prevent cleanup. These are per-command budgets,
 not a 60-second deadline for the complete multi-command bundle operation.
 
 ## M5.7: packaged runtime boundary (implemented)

@@ -7,6 +7,7 @@ import tempfile
 import time
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 from scripts.release_bundle import (
     BINARY_PACKAGES,
@@ -31,6 +32,34 @@ TOOLCHAIN = "go" + (ROOT / ".go-version").read_text(encoding="utf-8").strip()
 
 
 class ReleaseCommandTest(unittest.TestCase):
+    @unittest.skipUnless(os.name == "posix", "POSIX process cleanup")
+    def test_abnormal_communication_reaps_child_and_preserves_exception(self):
+        # Inject the exception at the wait boundary, but use a real sleeping
+        # child so missing cleanup cannot pass as a mocked kill/wait call.
+        for error in (KeyboardInterrupt(), RuntimeError("reader failed"),
+                      UnicodeDecodeError("utf-8", b"\xff", 0, 1, "invalid byte")):
+            with self.subTest(error=type(error).__name__):
+                child = subprocess.Popen(
+                    [sys.executable, "-c", "import time; time.sleep(5)"],
+                    stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                    text=True, start_new_session=True,
+                )
+                try:
+                    with patch("scripts.release_bundle.subprocess.Popen", return_value=child), \
+                         patch.object(child, "communicate", side_effect=error):
+                        with self.assertRaises(type(error)) as caught:
+                            run(["fixture-command"])
+                    self.assertIs(caught.exception, error)
+                    self.assertIsNotNone(child.poll(), "interrupted command is still running")
+                    self.assertTrue(child.stdout.closed)
+                    self.assertTrue(child.stderr.closed)
+                finally:
+                    if child.poll() is None:
+                        child.kill()
+                    child.wait(timeout=2)
+                    child.stdout.close()
+                    child.stderr.close()
+
     def test_success_preserves_working_directory_environment_and_output(self):
         environment = os.environ.copy()
         environment["RELEASE_TEST_VALUE"] = "candidate"

@@ -1751,3 +1751,29 @@ file content again.
   and Go 1.27.5. `git diff --check` passed. Local PostgreSQL, Chromium and full
   release-archive construction were not rerun; CI owns the packaged gates.
   No database schema, frontend or application runtime behavior changed.
+
+## 2026-12-26 — interrupted release-command cleanup
+
+- Fresh main 570ad569512245b4176ff90e7fbc689549adf7e4 passed all eleven
+  jobs of [CI 51770873030](https://github.com/w4llisz/small-chain-platform/actions/runs/51770873030).
+  README, roadmap, architecture, recent commits and open PRs were reviewed;
+  there were no open PRs or applicable AGENTS.md files.
+- New regressions first failed on the old helper: injecting KeyboardInterrupt
+  or a reader error at the communication boundary left a real sleeping child
+  alive. The test always cleans up its own fixture, including on failure.
+- Cleanup now also runs for non-timeout communication exceptions, kills the
+  POSIX process group, reaps the child and closes both pipe handles. It avoids
+  decoding incomplete output again and re-raises the exact original exception.
+  Only TimeoutExpired is translated to the existing BundleError diagnostic.
+- All 15 release-bundle tests passed, including injected KeyboardInterrupt,
+  RuntimeError and UnicodeDecodeError with real children and closed-pipe checks.
+  This is wait-boundary fault injection, not an OS signal-delivery test.
+- Go 1.27.5 `timeout 60 make verify` passed the toolchain, formatting and vet
+  gates, then reached its limit during cold race-test compilation (exit 124).
+  The separately bounded remaining checks passed all Go race tests and all
+  98 Python tests. Local database and browser E2E were not rerun; no database,
+  frontend or Go runtime code changed.
+- `timeout 60 make test test-scripts build smoke` completed successfully,
+  including six static binaries and real-process smoke. Together the split
+  invocations cover make verify; the first timed-out command is not a pass.
+  `git diff --check` passed. Packaged archive/runtime gates remain CI checks.

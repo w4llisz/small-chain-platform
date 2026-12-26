@@ -114,7 +114,7 @@ def run(
     )
     try:
         stdout, stderr = process.communicate(timeout=timeout_seconds)
-    except subprocess.TimeoutExpired as exc:
+    except BaseException as exc:
         # Go can spawn compilers that inherit the pipes. Killing only Go can
         # leave communicate waiting for those children to close their copies.
         if os.name == "posix":
@@ -124,10 +124,16 @@ def run(
                 pass
         else:
             process.kill()
-        process.communicate()
-        raise BundleError(
-            f"command timed out after {timeout_seconds:g}s ({' '.join(command)})"
-        ) from exc
+        # Discard incomplete output without decoding it again: decoding itself
+        # may be the original failure. Always reap and close our pipe handles.
+        process.wait()
+        process.stdout.close()
+        process.stderr.close()
+        if isinstance(exc, subprocess.TimeoutExpired):
+            raise BundleError(
+                f"command timed out after {timeout_seconds:g}s ({' '.join(command)})"
+            ) from exc
+        raise
     if process.returncode != 0:
         detail = stderr.strip() or stdout.strip()
         raise BundleError(f"command failed ({' '.join(command)}): {detail}")
