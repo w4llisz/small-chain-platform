@@ -1777,3 +1777,31 @@ file content again.
   including six static binaries and real-process smoke. Together the split
   invocations cover make verify; the first timed-out command is not a pass.
   `git diff --check` passed. Packaged archive/runtime gates remain CI checks.
+
+## 2026-12-27 — real SIGINT delivery to the release helper
+
+- Fresh main dd46b5f285f9325f832a744b4b7ffe0214cb6a96 passed all eleven
+  jobs of [CI 51934660862](https://github.com/w4llisz/small-chain-platform/actions/runs/51934660862).
+  README, roadmap, architecture, recent commits and open PRs were reviewed;
+  no open PR or applicable AGENTS.md was found.
+- M5.50 explicitly covered wait-boundary exception injection, not OS signal
+  delivery. A new POSIX test runs the real helper in a separate Python process.
+  Its child installs SIG_IGN, atomically publishes its PID and waits. The test
+  checks separate process groups, sends SIGINT only to the helper and requires
+  propagated KeyboardInterrupt plus a reaped child. Readiness, communication
+  and fixture cleanup have deadlines; failure paths also clean up fixtures.
+- All 16 release-bundle tests passed. A mutation confined to the helper process
+  restored timeout-only cleanup; the new test then failed because the child's
+  PID still existed. No mutation was written to the repository. This closes
+  the real SIGINT gap without claiming SIGTERM or Windows behavior.
+- Go 1.27.5 `timeout 60 make verify` passed toolchain, formatting and vet,
+  then timed out during cold race-test compilation (exit 124). The timed-out
+  invocation is not a complete pass.
+- `timeout 60 make test test-scripts build smoke` passed all Go race tests
+  and all 99 Python tests, then reached the separate deadline during static
+  build (exit 124). No test failure was observed.
+- `timeout 60 make smoke` subsequently passed all six static builds and the
+  real-process smoke, completing the make verify equivalent checks across
+  bounded invocations. `git diff --check` passed. Local PostgreSQL, Chromium
+  and packaged-archive gates were not rerun. Only tests and documentation
+  changed; no runtime or schema capability is added by this increment.

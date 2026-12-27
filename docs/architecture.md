@@ -940,6 +940,11 @@ KeyboardInterrupt use the same cleanup, then re-raise the original exception;
 only timeouts become BundleError. Incomplete output is discarded without a
 second decode, so malformed output cannot prevent cleanup. These are per-command budgets,
 not a 60-second deadline for the complete multi-command bundle operation.
+A POSIX process test verifies actual SIGINT delivery to the helper after its
+isolated child ignores SIGINT: the helper propagates KeyboardInterrupt and
+reaps the child. Readiness is explicit and every test wait is bounded. This
+complements injected communication failures; it does not cover SIGTERM or
+non-POSIX signal semantics.
 
 ## M5.7: packaged runtime boundary (implemented)
 

@@ -1,5 +1,6 @@
 import io
 import os
+import signal
 import subprocess
 import sys
 import tarfile
@@ -32,6 +33,57 @@ TOOLCHAIN = "go" + (ROOT / ".go-version").read_text(encoding="utf-8").strip()
 
 
 class ReleaseCommandTest(unittest.TestCase):
+    @unittest.skipUnless(os.name == "posix", "POSIX signal delivery")
+    def test_real_sigint_reaps_isolated_command(self):
+        child_code = (
+            "import os,signal,sys,time\nfrom pathlib import Path\n"
+            "signal.signal(signal.SIGINT, signal.SIG_IGN)\n"
+            "marker = Path(sys.argv[1]); ready = marker.with_suffix('.ready')\n"
+            "ready.write_text(str(os.getpid())); ready.rename(marker)\n"
+            "time.sleep(10)\n"
+        )
+        helper_code = (
+            "import sys\nfrom scripts.release_bundle import run\n"
+            "try:\n run([sys.executable, '-c', sys.argv[1], sys.argv[2]])\n"
+            "except KeyboardInterrupt:\n print('interrupted')\n"
+            "else:\n raise SystemExit('interruption was swallowed')\n"
+        )
+        with tempfile.TemporaryDirectory() as temporary:
+            marker = Path(temporary) / "child.pid"
+            helper = subprocess.Popen(
+                [sys.executable, "-c", helper_code, child_code, str(marker)],
+                cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                text=True, start_new_session=True,
+            )
+            try:
+                deadline = time.monotonic() + 3
+                while not marker.exists() and helper.poll() is None:
+                    if time.monotonic() >= deadline:
+                        self.fail("command did not become ready within three seconds")
+                    time.sleep(0.01)
+                self.assertTrue(marker.exists(), "helper exited before command readiness")
+                child_pid = int(marker.read_text())
+                self.assertEqual(os.getpgid(child_pid), child_pid)
+                self.assertNotEqual(os.getpgid(child_pid), os.getpgid(helper.pid))
+                # Target only the helper, after its isolated child has installed
+                # SIG_IGN. Child termination must come from the helper's cleanup.
+                helper.send_signal(signal.SIGINT)
+                stdout, stderr = helper.communicate(timeout=3)
+                self.assertEqual((helper.returncode, stdout.strip(), stderr),
+                                 (0, "interrupted", ""))
+                with self.assertRaises(ProcessLookupError):
+                    os.kill(child_pid, 0)
+            finally:
+                # Also clean fixtures if an assertion fails or cleanup regresses.
+                if marker.exists():
+                    try:
+                        os.killpg(int(marker.read_text()), signal.SIGKILL)
+                    except ProcessLookupError:
+                        pass
+                if helper.poll() is None:
+                    helper.kill()
+                helper.communicate(timeout=2)
+
     @unittest.skipUnless(os.name == "posix", "POSIX process cleanup")
     def test_abnormal_communication_reaps_child_and_preserves_exception(self):
         # Inject the exception at the wait boundary, but use a real sleeping
